@@ -4,6 +4,19 @@
 const PATHS = {
   back: <path d="M15 5l-7 7 7 7" />,
   plus: <path d="M12 5v14M5 12h14" />,
+  edit: (
+    <>
+      {/* A brush */}
+      <path d="M4 20c2.5 0 4-1 4.5-3l9-9a2.1 2.1 0 0 0-3-3l-9 9C3.5 14.5 4 17 4 20z" />
+      <path d="M13 6.5l4.5 4.5" />
+    </>
+  ),
+  pin: (
+    <>
+      <path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0C18.5 15 12 21 12 21z" />
+      <circle cx="12" cy="10" r="2.3" />
+    </>
+  ),
   journeys: (
     <>
       {/* A bound journal */}
