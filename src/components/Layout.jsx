@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router';
+import InkFilters from './InkFilters.jsx';
 import AppHeader from './AppHeader.jsx';
 import BottomNav from './BottomNav.jsx';
 
@@ -16,6 +17,7 @@ function Layout() {
 
   return (
     <div className="app-shell">
+      <InkFilters />
       <AppHeader />
       <main className="app-main">
         <Outlet />

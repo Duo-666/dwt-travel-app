@@ -1,5 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect x="2" y="2" width="60" height="60" rx="10" fill="#b23a2e"/>
-  <path d="M9 10.5 Q32 8 55 9.5 Q56.5 32 54.5 54.5 Q32 56 9.5 54.5 Q7.5 32 9 10.5Z" fill="none" stroke="#f5f0e6" stroke-width="2.2" opacity="0.9"/>
-  <text x="32" y="33" text-anchor="middle" dominant-baseline="central" font-size="34" font-family="STKaiti, KaiTi, 'Kaiti SC', serif" font-weight="700" fill="#f5f0e6">墨</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <filter id="worn" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.11" numOctaves="3" seed="4" result="noise"/>
+      <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -9 6.1" result="mask"/>
+      <feComposite in="SourceGraphic" in2="mask" operator="in" result="eroded"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="2" result="warp"/>
+      <feDisplacementMap in="eroded" in2="warp" scale="4"/>
+    </filter>
+  </defs>
+  <g filter="url(#worn)">
+    <rect x="6" y="6" width="88" height="88" rx="7" fill="#a8322a"/>
+    <text x="50" y="47" text-anchor="middle" font-size="40" font-family="'Ma Shan Zheng', STKaiti, KaiTi, 'Kaiti SC', serif" fill="#f3ede1">墨</text>
+    <text x="50" y="86" text-anchor="middle" font-size="40" font-family="'Ma Shan Zheng', STKaiti, KaiTi, 'Kaiti SC', serif" fill="#f3ede1">行</text>
+  </g>
 </svg>

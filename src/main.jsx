@@ -2,6 +2,11 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router';
 import App from './App.jsx';
+
+// Serif display font, bundled with the app (Latin characters only) so it works offline
+import '@fontsource/cormorant-garamond/latin-500.css';
+import '@fontsource/cormorant-garamond/latin-600.css';
+import '@fontsource/cormorant-garamond/latin-500-italic.css';
 import './index.css';
 
 // BrowserRouter keeps the UI in sync with the address bar,

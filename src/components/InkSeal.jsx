@@ -1,28 +1,21 @@
-// The Inkpath logo: a vermilion seal stamp (印章) carrying the character 墨 ("ink").
-// The slightly uneven inner border imitates the hand-carved edge of a real seal.
-function InkSeal({ size = 36 }) {
+// The Inkpath logo: a vermilion seal stamp (印章) with the app's Chinese name 墨行
+// carved in white ("yin" style), read top to bottom like a traditional seal.
+// The #ink-worn filter (see InkFilters.jsx) gives it the uneven print of a real stamp.
+// Pass label="" when the seal is only decoration next to visible text (screen readers skip it).
+function InkSeal({ size = 36, label = 'Inkpath seal' }) {
+  const a11y = label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true };
+
   return (
-    <svg width={size} height={size} viewBox="0 0 64 64" role="img" aria-label="Inkpath seal">
-      <rect x="2" y="2" width="60" height="60" rx="10" fill="#b23a2e" />
-      <path
-        d="M9 10.5 Q32 8 55 9.5 Q56.5 32 54.5 54.5 Q32 56 9.5 54.5 Q7.5 32 9 10.5Z"
-        fill="none"
-        stroke="#f5f0e6"
-        strokeWidth="2.2"
-        opacity="0.9"
-      />
-      <text
-        x="32"
-        y="33"
-        textAnchor="middle"
-        dominantBaseline="central"
-        fontSize="34"
-        fontFamily="'STKaiti', 'KaiTi', 'Kaiti SC', serif"
-        fontWeight="700"
-        fill="#f5f0e6"
-      >
-        墨
-      </text>
+    <svg width={size} height={size} viewBox="0 0 100 100" {...a11y}>
+      <g filter="url(#ink-worn)">
+        <rect x="6" y="6" width="88" height="88" rx="7" fill="#a8322a" />
+        <text x="50" y="47" textAnchor="middle" className="brush" fontSize="40" fill="#f3ede1">
+          墨
+        </text>
+        <text x="50" y="86" textAnchor="middle" className="brush" fontSize="40" fill="#f3ede1">
+          行
+        </text>
+      </g>
     </svg>
   );
 }
