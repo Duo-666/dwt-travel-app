@@ -1,34 +1,348 @@
+/* =========================================================
+   Inkpath — global styles
+   Theme: Chinese ink-wash painting (水墨). Rice-paper background,
+   ink-black text, soft ink washes, vermilion seal red as accent.
+   ========================================================= */
+
 :root {
-  --color-primary: #0f766e;
-  --color-bg: #f8fafc;
-  --color-text: #0f172a;
-  --color-muted: #64748b;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  color: var(--color-text);
-  background: var(--color-bg);
+  /* Colour palette */
+  --paper: #f5f0e6;          /* rice paper background */
+  --paper-deep: #ebe3d3;     /* darker paper for wells / inputs */
+  --paper-card: #fbf8f2;     /* lighter paper for cards */
+  --ink: #1c1c1c;            /* thick ink: main text */
+  --ink-soft: #6b6760;       /* light ink: secondary text */
+  --ink-faint: #a8a296;      /* faint ink: borders, placeholders */
+  --wash: rgba(28, 28, 28, 0.06); /* ink wash for shadows and hover */
+  --seal: #b23a2e;           /* vermilion seal red: primary actions */
+  --seal-dark: #8f2c22;
+  --dai: #3d5a5b;            /* dai-qing (blue-green ink): links, markers */
+
+  /* Typography */
+  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, 'PingFang SC',
+    'Microsoft YaHei', sans-serif;
+  --font-display: Georgia, 'Times New Roman', 'Songti SC', 'SimSun', serif;
+  --font-brush: 'STKaiti', 'KaiTi', 'Kaiti SC', 'BiauKai', serif;
+
+  /* Layout */
+  --radius: 14px;
+  --header-h: 60px;
+  --nav-h: 64px;
+  --content-max: 640px;
+  --shadow: 0 2px 14px rgba(28, 28, 28, 0.08);
+
+  font-family: var(--font-body);
+  color: var(--ink);
+  background: var(--paper);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
 }
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
 body {
   margin: 0;
   min-height: 100vh;
+  /* Subtle paper texture made from soft radial ink washes */
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(ellipse at 15% 0%, rgba(61, 90, 91, 0.07), transparent 55%),
+    radial-gradient(ellipse at 90% 100%, rgba(28, 28, 28, 0.05), transparent 50%);
+  background-attachment: fixed;
 }
 
-.app {
-  max-width: 640px;
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.25;
+  margin: 0 0 0.5rem;
+}
+
+h1 { font-size: 1.75rem; }
+h2 { font-size: 1.25rem; }
+h3 { font-size: 1.05rem; }
+
+p { margin: 0 0 0.75rem; }
+
+a { color: var(--dai); }
+
+img { max-width: 100%; display: block; }
+
+:focus-visible {
+  outline: 2px solid var(--seal);
+  outline-offset: 2px;
+}
+
+/* ---------- App shell ---------- */
+
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-main {
+  flex: 1;
+  width: 100%;
+  max-width: var(--content-max);
   margin: 0 auto;
+  padding: 1.25rem 1rem calc(var(--nav-h) + 2rem + env(safe-area-inset-bottom));
+}
+
+/* ---------- Top header ---------- */
+
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  padding-top: env(safe-area-inset-top);
+  background: rgba(245, 240, 230, 0.88);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--wash);
+}
+
+.app-header__inner {
+  height: var(--header-h);
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: 0 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.brand__name {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.brand__sub {
+  font-family: var(--font-brush);
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+/* ---------- Bottom navigation ---------- */
+
+.bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  padding-bottom: env(safe-area-inset-bottom);
+  background: rgba(251, 248, 242, 0.94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-top: 1px solid var(--wash);
+}
+
+.bottom-nav__inner {
+  height: var(--nav-h);
+  max-width: var(--content-max);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: center;
+}
+
+.bottom-nav__link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+  text-decoration: none;
+  padding: 6px 0;
+}
+
+.bottom-nav__link.active {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.bottom-nav__link.active svg {
+  color: var(--seal);
+}
+
+/* The centre "add" button looks like a round seal */
+.bottom-nav__add {
+  justify-self: center;
+  width: 52px;
+  height: 52px;
+  margin-top: -22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--seal);
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(178, 58, 46, 0.35);
+  text-decoration: none;
+}
+
+.bottom-nav__add:active {
+  transform: scale(0.95);
+}
+
+/* ---------- Page header (title + back button) ---------- */
+
+.page-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.page-header h1 {
+  margin: 0;
+}
+
+.page-header__subtitle {
+  margin: 0.15rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+/* ---------- Buttons ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 44px; /* comfortable touch target */
+  padding: 0 1.1rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.1s;
+}
+
+.btn:active { transform: scale(0.97); }
+
+.btn--primary {
+  background: var(--seal);
+  color: #fff;
+}
+
+.btn--primary:hover { background: var(--seal-dark); }
+
+.btn--ghost {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--ink-faint);
+}
+
+.btn--ghost:hover { background: var(--wash); }
+
+.icon-btn {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.icon-btn:hover { background: var(--wash); }
+
+/* ---------- Cards and sections ---------- */
+
+.card {
+  background: var(--paper-card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
   padding: 1rem;
+  margin-bottom: 1rem;
 }
 
-.app-header h1 {
-  margin: 0.5rem 0 0.25rem;
-  color: var(--color-primary);
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 1.5rem 0 0.75rem;
 }
 
-.app-header p,
-.placeholder p {
-  color: var(--color-muted);
+/* A short brush-stroke line used under section titles */
+.section-title::after {
+  content: '';
+  flex: 1;
+  height: 2px;
+  background: linear-gradient(90deg, var(--ink-faint), transparent);
+  border-radius: 2px;
+}
+
+.muted { color: var(--ink-soft); }
+
+.placeholder-box {
+  border: 1.5px dashed var(--ink-faint);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  text-align: center;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+/* ---------- Empty state ---------- */
+
+.empty-state {
+  text-align: center;
+  padding: 1.5rem 1rem 2rem;
+}
+
+.empty-state__art {
+  width: 100%;
+  max-width: 320px;
+  margin: 0 auto 1rem;
+  color: var(--ink);
+}
+
+.empty-state h2 {
+  margin-bottom: 0.35rem;
+}
+
+.empty-state p {
+  color: var(--ink-soft);
+  max-width: 30ch;
+  margin: 0 auto 1.25rem;
+}
+
+/* ---------- Not found page ---------- */
+
+.not-found {
+  text-align: center;
+  padding-top: 2rem;
+}
+
+.not-found__code {
+  font-family: var(--font-display);
+  font-size: 4.5rem;
+  line-height: 1;
+  color: var(--ink-faint);
+  margin-bottom: 0.5rem;
 }

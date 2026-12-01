@@ -1,14 +1,18 @@
+import { Routes, Route } from 'react-router';
+import Layout from './components/Layout.jsx';
+import HomePage from './pages/HomePage.jsx';
+import NotFoundPage from './pages/NotFoundPage.jsx';
+
+// All routes of the app in one place.
+// Every page is nested inside <Layout>, so they all share the header and bottom navigation.
 function App() {
   return (
-    <main className="app">
-      <header className="app-header">
-        <h1>Travel Journal</h1>
-        <p>Record your trips, the places you visit, photos and locations.</p>
-      </header>
-      <section className="placeholder">
-        <p>Project set up with React + Vite. Features coming next.</p>
-      </section>
-    </main>
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<HomePage />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+    </Routes>
   );
 }
 
