@@ -1,4 +1,6 @@
 import { db } from './db.js';
+import { byTravelOrder } from './stops.js';
+import { getTripStats } from '../utils/stats.js';
 
 // Data access layer for journeys (trips).
 // Pages and hooks call these functions instead of using `db` directly, so all
@@ -44,26 +46,20 @@ export async function listTrips() {
   return db.trips.orderBy('startDate').reverse().toArray();
 }
 
-// READ: all journeys (newest first), each with a count of its places and photos.
-// Used by the journey cards on the home page.
+// READ: all journeys (newest first), each with its number of places, number of
+// photos and route distance. Used by the journey cards on the home page.
 export async function listTripSummaries() {
+  // Two queries in total, no matter how many journeys there are
   const [trips, stops] = await Promise.all([listTrips(), db.stops.toArray()]);
 
-  // Count places and photos per journey in one pass over all places
-  const counts = new Map();
-  for (const stop of stops) {
-    const c = counts.get(stop.tripId) ?? { stopCount: 0, photoCount: 0 };
-    c.stopCount += 1;
-    if (stop.photo) c.photoCount += 1;
-    counts.set(stop.tripId, c);
+  // Group the places by journey, keeping travel order inside each group
+  const stopsByTrip = new Map();
+  for (const stop of stops.sort(byTravelOrder)) {
+    if (!stopsByTrip.has(stop.tripId)) stopsByTrip.set(stop.tripId, []);
+    stopsByTrip.get(stop.tripId).push(stop);
   }
 
-  return trips.map((trip) => ({
-    ...trip,
-    stopCount: counts.get(trip.id)?.stopCount ?? 0,
-    // the cover photo counts as a photo too
-    photoCount: (counts.get(trip.id)?.photoCount ?? 0) + (trip.coverPhoto ? 1 : 0),
-  }));
+  return trips.map((trip) => ({ ...trip, ...getTripStats(trip, stopsByTrip.get(trip.id) ?? []) }));
 }
 
 // UPDATE: changes the given fields of an existing journey.

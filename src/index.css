@@ -424,6 +424,55 @@ img { max-width: 100%; display: block; }
 
 .muted { color: var(--ink-soft); }
 
+/* ---------- Route map ---------- */
+
+/* isolation keeps Leaflet's own z-indexes (up to 1000) inside the map,
+   so it never covers the header or the bottom navigation.
+   Leaflet's stylesheet loads after this file, so the selectors here are made
+   more specific (two classes) to win over its defaults. */
+.route-map.leaflet-container {
+  height: 300px;
+  isolation: isolate;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  background: var(--paper-deep);
+  font-family: var(--font-body);
+}
+
+/* Turns the colourful street map into pale ink on rice paper */
+.route-map__tiles {
+  filter: grayscale(1) sepia(0.35) contrast(0.9) brightness(1.02);
+}
+
+/* Numbered red seal for each place */
+.route-map .route-marker {
+  text-align: center;
+  line-height: 25px; /* 28px marker minus its borders: centres the number */
+  border-radius: 5px;
+  border: 1.5px solid var(--paper);
+  background: var(--seal);
+  color: #fbf6ec;
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgba(26, 26, 26, 0.35);
+}
+
+.route-map .leaflet-popup-content-wrapper,
+.route-map .leaflet-popup-tip {
+  background: var(--paper-card);
+  color: var(--ink);
+}
+
+.route-map .leaflet-popup-content a {
+  color: var(--dai);
+}
+
+.route-map__note {
+  margin: 0.5rem 0 0;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
 /* ---------- Places timeline ---------- */
 
 /* A thin vertical ink line with a red dot for each place */

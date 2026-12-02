@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import PageHeader from '../components/PageHeader.jsx';
 import EmptyState from '../components/EmptyState.jsx';
@@ -13,6 +13,11 @@ import { useTrip } from '../hooks/useTrips.js';
 import { useStops } from '../hooks/useStops.js';
 import { deleteTrip } from '../db/trips.js';
 import { formatDateRange } from '../utils/format.js';
+import { formatKm, hasLocation } from '../utils/geo.js';
+import { getTripStats } from '../utils/stats.js';
+
+// Leaflet is a large library, so the map is downloaded only when it is first needed
+const RouteMap = lazy(() => import('../components/RouteMap.jsx'));
 
 // Detail page for one journey, opened at /trips/:tripId.
 // useParams() reads the ":tripId" part of the URL, and useTrip() loads that
@@ -32,6 +37,8 @@ function TripDetailPage() {
   if (notFound) return deleting ? <InkLoader label="Washing away the ink…" /> : <NotFoundState />;
 
   const dates = formatDateRange(trip.startDate, trip.endDate);
+  const stats = getTripStats(trip, stops);
+  const locatedStops = stops.filter(hasLocation);
   const placesText = stops.length === 1 ? '1 place' : `${stops.length} places`;
 
   async function handleDelete() {
@@ -77,24 +84,33 @@ function TripDetailPage() {
 
       {trip.description && <p className="trip-description">{trip.description}</p>}
 
-      {/* Summary numbers (distance is added with the map in step 7) */}
+      {/* Distance is a straight line from place to place, not the road distance */}
       <dl className="stats">
         <div className="stats__item">
           <dt>Places</dt>
-          <dd>{stops.length}</dd>
+          <dd>{stats.stopCount}</dd>
         </div>
         <div className="stats__item">
           <dt>Photos</dt>
-          <dd>{stops.filter((s) => s.photo).length + (trip.coverPhoto ? 1 : 0)}</dd>
+          <dd>{stats.photoCount}</dd>
         </div>
         <div className="stats__item">
           <dt>Distance</dt>
-          <dd>–</dd>
+          <dd>{stats.distanceKm === null ? '–' : formatKm(stats.distanceKm)}</dd>
         </div>
       </dl>
 
       <h2 className="section-title">Map</h2>
-      <div className="placeholder-box">The route of this journey will be drawn on a map here.</div>
+      {locatedStops.length > 0 ? (
+        // Suspense shows the loader while the map code is being downloaded
+        <Suspense fallback={<InkLoader label="Unrolling the map…" />}>
+          <RouteMap trip={trip} stops={locatedStops} />
+        </Suspense>
+      ) : (
+        <div className="placeholder-box">
+          Add a place with a location, and your route will be drawn here.
+        </div>
+      )}
 
       <div className="section-title section-title--with-action">
         <h2>Places</h2>

@@ -40,10 +40,15 @@ export async function getStop(id) {
   return db.stops.get(id);
 }
 
-// READ: all places of one journey, in date order (then in the order they were added).
+// Travel order: by date, and on the same day in the order the places were added.
+export function byTravelOrder(a, b) {
+  return a.date.localeCompare(b.date) || a.createdAt - b.createdAt;
+}
+
+// READ: all places of one journey, in travel order.
 export async function listStops(tripId) {
   const stops = await db.stops.where('tripId').equals(tripId).toArray();
-  return stops.sort((a, b) => a.date.localeCompare(b.date) || a.createdAt - b.createdAt);
+  return stops.sort(byTravelOrder);
 }
 
 // UPDATE: changes the given fields of a place; fields not passed in keep

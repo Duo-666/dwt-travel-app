@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import TripCover from './TripCover.jsx';
 import InkSeal from './InkSeal.jsx';
 import { formatDateRange } from '../utils/format.js';
+import { formatKm } from '../utils/geo.js';
 
 // One journey in the home page list. The whole card is a link to the journey.
 //   isLatest - the most recent journey gets a small seal stamp on its cover
@@ -32,6 +33,11 @@ function TripCard({ trip, isLatest = false }) {
           <span>
             <b>{trip.photoCount}</b> {trip.photoCount === 1 ? 'photo' : 'photos'}
           </span>
+          {trip.distanceKm !== null && (
+            <span>
+              <b>{formatKm(trip.distanceKm)}</b>
+            </span>
+          )}
         </p>
       </div>
     </Link>
