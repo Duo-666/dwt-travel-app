@@ -37,6 +37,21 @@ export function formatDateRange(start, end) {
   return `${dayMonthYear.format(from)} – ${dayMonthYear.format(to)}`;
 }
 
+// '2026-10-13' -> '13 Oct'
+export function formatShortDate(value) {
+  const date = parseDate(value);
+  return date ? dayMonth.format(date) : '';
+}
+
+// Which day of the journey a date falls on: start date -> 1, the next day -> 2 ...
+export function dayOfTrip(tripStart, date) {
+  const from = parseDate(tripStart);
+  const to = parseDate(date);
+  if (!from || !to) return null;
+  // Math.round absorbs the extra/missing hour on daylight-saving days
+  return Math.round((to - from) / 86400000) + 1;
+}
+
 // Today's date as 'YYYY-MM-DD' in the user's time zone (used as a form default)
 export function todayISO() {
   const now = new Date();

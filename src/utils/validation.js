@@ -2,6 +2,39 @@
 // These are plain functions with no React inside, so the same rules could be
 // reused anywhere (e.g. when importing a backup) and are easy to test.
 
+export const STOP_LIMITS = {
+  title: 80,
+  note: 2000,
+};
+
+// Checks the place form. `trip` is the journey the place belongs to, so the
+// date can be checked against the journey's own dates.
+export function validateStop(values, trip) {
+  const errors = {};
+  const title = values.title.trim();
+
+  if (!title) {
+    errors.title = 'Give this place a name.';
+  } else if (title.length > STOP_LIMITS.title) {
+    errors.title = `Keep the name under ${STOP_LIMITS.title} characters.`;
+  }
+
+  if (!values.date) {
+    errors.date = 'Choose the day you were here.';
+  } else if (trip) {
+    const end = trip.endDate || trip.startDate;
+    if (values.date < trip.startDate || values.date > end) {
+      errors.date = 'This day is outside the journey’s dates. Change the date, or edit the journey first.';
+    }
+  }
+
+  if (values.note.length > STOP_LIMITS.note) {
+    errors.note = `Keep the note under ${STOP_LIMITS.note} characters.`;
+  }
+
+  return errors;
+}
+
 export const TRIP_LIMITS = {
   name: 80,
   destination: 80,

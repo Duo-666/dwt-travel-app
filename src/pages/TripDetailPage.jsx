@@ -3,9 +3,10 @@ import { Link, useNavigate, useParams } from 'react-router';
 import PageHeader from '../components/PageHeader.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import InkLoader from '../components/InkLoader.jsx';
-import TripNotFound from '../components/TripNotFound.jsx';
+import NotFoundState from '../components/NotFoundState.jsx';
 import TripCover from '../components/TripCover.jsx';
 import ConfirmDialog from '../components/ConfirmDialog.jsx';
+import StopList from '../components/StopList.jsx';
 import Icon from '../components/Icon.jsx';
 import useDocumentTitle from '../hooks/useDocumentTitle.js';
 import { useTrip } from '../hooks/useTrips.js';
@@ -28,7 +29,7 @@ function TripDetailPage() {
 
   if (isLoading) return <InkLoader />;
   // While deleting, the live query sees the journey vanish; keep the page calm until we leave
-  if (notFound) return deleting ? <InkLoader label="Washing away the ink…" /> : <TripNotFound />;
+  if (notFound) return deleting ? <InkLoader label="Washing away the ink…" /> : <NotFoundState />;
 
   const dates = formatDateRange(trip.startDate, trip.endDate);
   const placesText = stops.length === 1 ? '1 place' : `${stops.length} places`;
@@ -95,18 +96,31 @@ function TripDetailPage() {
       <h2 className="section-title">Map</h2>
       <div className="placeholder-box">The route of this journey will be drawn on a map here.</div>
 
-      <h2 className="section-title">Places</h2>
-      <EmptyState
-        quote="“A journey of a thousand miles begins with a single step.” — Laozi"
-        title="No places yet"
-        message="Add the first place you visited on this journey, with a note, photo and location."
-        action={
-          <button type="button" className="btn btn--ghost" disabled title="Available in step 4">
-            <Icon name="pin" size={18} />
-            Add a place
-          </button>
-        }
-      />
+      <div className="section-title section-title--with-action">
+        <h2>Places</h2>
+        {stops.length > 0 && (
+          <Link to={`/trips/${trip.id}/stops/new`} className="btn btn--small btn--ghost">
+            <Icon name="plus" size={16} />
+            Add
+          </Link>
+        )}
+      </div>
+
+      {stops.length === 0 ? (
+        <EmptyState
+          quote="“A journey of a thousand miles begins with a single step.” — Laozi"
+          title="No places yet"
+          message="Add the first place you visited on this journey, with a note, photo and location."
+          action={
+            <Link to={`/trips/${trip.id}/stops/new`} className="btn btn--primary">
+              <Icon name="pin" size={18} />
+              Add a place
+            </Link>
+          }
+        />
+      ) : (
+        <StopList trip={trip} stops={stops} />
+      )}
 
       <ConfirmDialog
         open={confirmOpen}

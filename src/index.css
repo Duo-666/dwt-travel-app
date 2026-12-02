@@ -403,7 +403,142 @@ img { max-width: 100%; display: block; }
   border-radius: 2px;
 }
 
+/* Section title with a button on the right: title, brush line, then the button */
+.section-title--with-action h2 {
+  margin: 0;
+}
+
+.section-title--with-action::after {
+  order: 1;
+}
+
+.section-title--with-action > .btn {
+  order: 2;
+}
+
+.btn--small {
+  min-height: 34px;
+  padding: 0 0.85rem;
+  font-size: 0.88rem;
+}
+
 .muted { color: var(--ink-soft); }
+
+/* ---------- Places timeline ---------- */
+
+/* A thin vertical ink line with a red dot for each place */
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 1.4rem;
+  position: relative;
+}
+
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 0.42rem;
+  top: 0.5rem;
+  bottom: 0.5rem;
+  width: 2px;
+  border-radius: 2px;
+  background: linear-gradient(var(--ink-faint), rgba(164, 157, 144, 0.25));
+}
+
+.timeline__item {
+  position: relative;
+  padding-bottom: 0.85rem;
+}
+
+.timeline__item::before {
+  content: '';
+  position: absolute;
+  left: -1.25rem;
+  top: 1.15rem;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--seal);
+  box-shadow: 0 0 0 3px var(--paper);
+}
+
+/* When the day label is shown, move the dot down to the place card */
+.timeline__day + .stop-item {
+  margin-top: 0;
+}
+
+.timeline__item:has(.timeline__day)::before {
+  top: 2.85rem;
+}
+
+.timeline__day {
+  margin: 0.25rem 0 0.45rem;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-style: italic;
+  color: var(--ink-soft);
+}
+
+.stop-item {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--radius);
+  background: var(--paper-card);
+  box-shadow: var(--shadow);
+  color: var(--ink);
+  text-decoration: none;
+  transition: transform 0.15s;
+}
+
+.stop-item:active {
+  transform: scale(0.99);
+}
+
+.stop-item__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.stop-item__title {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+/* Show at most two lines of the note */
+.stop-item__note {
+  margin: 0.15rem 0 0;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.stop-item__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 0.35rem 0 0;
+  font-size: 0.78rem;
+  color: var(--dai);
+}
+
+.stop-item__meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.stop-item__thumb {
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  object-fit: cover;
+  border-radius: 4px;
+}
 
 .placeholder-box {
   border: 1.5px dashed var(--ink-faint);

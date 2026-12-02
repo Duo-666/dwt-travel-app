@@ -1,7 +1,7 @@
 import { useNavigate, useParams } from 'react-router';
 import PageHeader from '../components/PageHeader.jsx';
 import TripForm from '../components/TripForm.jsx';
-import TripNotFound from '../components/TripNotFound.jsx';
+import NotFoundState from '../components/NotFoundState.jsx';
 import InkLoader from '../components/InkLoader.jsx';
 import useDocumentTitle from '../hooks/useDocumentTitle.js';
 import useGoBack from '../hooks/useGoBack.js';
@@ -44,7 +44,7 @@ function EditTrip({ tripId }) {
   useDocumentTitle('Edit journey');
 
   if (isLoading) return <InkLoader />;
-  if (notFound) return <TripNotFound />;
+  if (notFound) return <NotFoundState />;
 
   async function handleUpdate(values) {
     await updateTrip(trip.id, values);
