@@ -6,6 +6,7 @@ import InkLoader from '../components/InkLoader.jsx';
 import NotFoundState from '../components/NotFoundState.jsx';
 import TripCover from '../components/TripCover.jsx';
 import ConfirmDialog from '../components/ConfirmDialog.jsx';
+import ShareTrip from '../components/ShareTrip.jsx';
 import StopList from '../components/StopList.jsx';
 import Icon from '../components/Icon.jsx';
 import useDocumentTitle from '../hooks/useDocumentTitle.js';
@@ -99,6 +100,8 @@ function TripDetailPage() {
           <dd>{stats.distanceKm === null ? '–' : formatKm(stats.distanceKm)}</dd>
         </div>
       </dl>
+
+      <ShareTrip trip={trip} stops={stops} photoCount={stats.photoCount} />
 
       <h2 className="section-title">Map</h2>
       {locatedStops.length > 0 ? (

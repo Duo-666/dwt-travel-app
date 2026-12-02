@@ -1154,6 +1154,33 @@ img { max-width: 100%; display: block; }
   font-variant-numeric: lining-nums; /* full-height digits, easier to read */
 }
 
+.share-trip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-top: 1rem;
+}
+
+.share-trip p {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+.share-trip__note {
+  flex: 1 1 150px;
+}
+
+.share-trip__message {
+  flex-basis: 100%;
+}
+
+/* No empty row while there is no message */
+.share-trip__message:empty {
+  margin-top: -0.5rem;
+}
+
 /* ---------- About page ---------- */
 
 .about-intro {

@@ -10,6 +10,13 @@ const PATHS = {
       <path d="M15 15l5.5 5.5" />
     </>
   ),
+  share: (
+    <>
+      {/* An arrow leaving a tray */}
+      <path d="M12 15V4M8 7.5L12 3.5l4 4" />
+      <path d="M5 12v6.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V12" />
+    </>
+  ),
   edit: (
     <>
       {/* A brush */}
