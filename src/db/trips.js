@@ -44,6 +44,28 @@ export async function listTrips() {
   return db.trips.orderBy('startDate').reverse().toArray();
 }
 
+// READ: all journeys (newest first), each with a count of its places and photos.
+// Used by the journey cards on the home page.
+export async function listTripSummaries() {
+  const [trips, stops] = await Promise.all([listTrips(), db.stops.toArray()]);
+
+  // Count places and photos per journey in one pass over all places
+  const counts = new Map();
+  for (const stop of stops) {
+    const c = counts.get(stop.tripId) ?? { stopCount: 0, photoCount: 0 };
+    c.stopCount += 1;
+    if (stop.photo) c.photoCount += 1;
+    counts.set(stop.tripId, c);
+  }
+
+  return trips.map((trip) => ({
+    ...trip,
+    stopCount: counts.get(trip.id)?.stopCount ?? 0,
+    // the cover photo counts as a photo too
+    photoCount: (counts.get(trip.id)?.photoCount ?? 0) + (trip.coverPhoto ? 1 : 0),
+  }));
+}
+
 // UPDATE: changes the given fields of an existing journey.
 // Fields that are not passed in keep their current value, so for example
 // saving the text form does not remove the cover photo.

@@ -1,11 +1,16 @@
-import { Link, useParams } from 'react-router';
+import { useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router';
 import PageHeader from '../components/PageHeader.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import InkLoader from '../components/InkLoader.jsx';
 import TripNotFound from '../components/TripNotFound.jsx';
+import TripCover from '../components/TripCover.jsx';
+import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import Icon from '../components/Icon.jsx';
 import useDocumentTitle from '../hooks/useDocumentTitle.js';
 import { useTrip } from '../hooks/useTrips.js';
+import { useStops } from '../hooks/useStops.js';
+import { deleteTrip } from '../db/trips.js';
 import { formatDateRange } from '../utils/format.js';
 
 // Detail page for one journey, opened at /trips/:tripId.
@@ -14,13 +19,33 @@ import { formatDateRange } from '../utils/format.js';
 // right after the journey is edited.
 function TripDetailPage() {
   const { tripId } = useParams();
+  const navigate = useNavigate();
   const { trip, isLoading, notFound } = useTrip(tripId);
+  const { stops } = useStops(tripId);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   useDocumentTitle(trip?.name ?? 'Journey');
 
   if (isLoading) return <InkLoader />;
-  if (notFound) return <TripNotFound />;
+  // While deleting, the live query sees the journey vanish; keep the page calm until we leave
+  if (notFound) return deleting ? <InkLoader label="Washing away the ink…" /> : <TripNotFound />;
 
   const dates = formatDateRange(trip.startDate, trip.endDate);
+  const placesText = stops.length === 1 ? '1 place' : `${stops.length} places`;
+
+  async function handleDelete() {
+    setDeleting(true);
+    try {
+      await deleteTrip(trip.id);
+      // replace: the deleted journey's page is removed from history,
+      // so Back cannot lead to a page that no longer exists
+      navigate('/', { replace: true });
+    } catch {
+      // Nothing was deleted (the transaction rolled back): close the dialog and stay
+      setDeleting(false);
+      setConfirmOpen(false);
+    }
+  }
 
   return (
     <>
@@ -29,28 +54,37 @@ function TripDetailPage() {
         subtitle={[trip.destination, dates].filter(Boolean).join(' · ')}
         showBack
         actions={
-          <Link to={`/trips/${trip.id}/edit`} className="icon-btn" aria-label="Edit journey">
-            <Icon name="edit" />
-          </Link>
+          <>
+            <Link to={`/trips/${trip.id}/edit`} className="icon-btn" aria-label="Edit journey">
+              <Icon name="edit" />
+            </Link>
+            <button
+              type="button"
+              className="icon-btn icon-btn--danger"
+              aria-label="Delete journey"
+              onClick={() => setConfirmOpen(true)}
+            >
+              <Icon name="trash" />
+            </button>
+          </>
         }
       />
 
-      {/* Cover photo area (photos are added in step 6) */}
-      <div className="cover-placeholder" aria-hidden="true">
-        <span className="brush">游</span>
+      <div className="detail-cover">
+        <TripCover trip={trip} />
       </div>
 
       {trip.description && <p className="trip-description">{trip.description}</p>}
 
-      {/* Summary numbers (filled in step 7) */}
+      {/* Summary numbers (distance is added with the map in step 7) */}
       <dl className="stats">
         <div className="stats__item">
           <dt>Places</dt>
-          <dd>–</dd>
+          <dd>{stops.length}</dd>
         </div>
         <div className="stats__item">
           <dt>Photos</dt>
-          <dd>–</dd>
+          <dd>{stops.filter((s) => s.photo).length + (trip.coverPhoto ? 1 : 0)}</dd>
         </div>
         <div className="stats__item">
           <dt>Distance</dt>
@@ -72,6 +106,16 @@ function TripDetailPage() {
             Add a place
           </button>
         }
+      />
+
+      <ConfirmDialog
+        open={confirmOpen}
+        title="Delete this journey?"
+        message={`“${trip.name}” and its ${placesText} will be removed from this device. This cannot be undone.`}
+        confirmLabel="Delete journey"
+        busy={deleting}
+        onConfirm={handleDelete}
+        onCancel={() => setConfirmOpen(false)}
       />
     </>
   );

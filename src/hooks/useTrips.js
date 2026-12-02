@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { getTrip, listTrips, toId } from '../db/trips.js';
+import { getTrip, listTripSummaries, toId } from '../db/trips.js';
 
 // Custom hooks that give components live data from IndexedDB.
 //
@@ -11,9 +11,9 @@ import { getTrip, listTrips, toId } from '../db/trips.js';
 // While the first query is still running, useLiveQuery returns undefined.
 // We use that to tell "still loading" apart from "loaded".
 
-// All journeys, newest first.
+// All journeys, newest first, each with stopCount and photoCount.
 export function useTrips() {
-  const trips = useLiveQuery(() => listTrips(), []);
+  const trips = useLiveQuery(() => listTripSummaries(), []);
 
   return {
     trips: trips ?? [],
