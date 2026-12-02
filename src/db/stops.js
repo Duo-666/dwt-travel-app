@@ -46,13 +46,16 @@ export async function listStops(tripId) {
   return stops.sort((a, b) => a.date.localeCompare(b.date) || a.createdAt - b.createdAt);
 }
 
-// UPDATE: replaces the editable fields of a place. tripId never changes.
+// UPDATE: changes the given fields of a place; fields not passed in keep
+// their current value. tripId never changes.
 export async function updateStop(id, data) {
-  const stop = cleanStop(data);
+  const existing = await db.stops.get(id);
+  if (!existing) throw new Error('This place no longer exists.');
+
+  const stop = cleanStop({ ...existing, ...data });
   if (!stop.title) throw new Error('A place needs a title.');
 
-  const updated = await db.stops.update(id, { ...stop, updatedAt: Date.now() });
-  if (!updated) throw new Error('This place no longer exists.');
+  await db.stops.update(id, { ...stop, updatedAt: Date.now() });
 }
 
 // DELETE: removes one place.

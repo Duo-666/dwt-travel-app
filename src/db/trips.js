@@ -44,13 +44,17 @@ export async function listTrips() {
   return db.trips.orderBy('startDate').reverse().toArray();
 }
 
-// UPDATE: replaces the editable fields of an existing journey.
+// UPDATE: changes the given fields of an existing journey.
+// Fields that are not passed in keep their current value, so for example
+// saving the text form does not remove the cover photo.
 export async function updateTrip(id, data) {
-  const trip = cleanTrip(data);
+  const existing = await db.trips.get(id);
+  if (!existing) throw new Error('This journey no longer exists.');
+
+  const trip = cleanTrip({ ...existing, ...data });
   if (!trip.name) throw new Error('A journey needs a name.');
 
-  const updated = await db.trips.update(id, { ...trip, updatedAt: Date.now() });
-  if (!updated) throw new Error('This journey no longer exists.');
+  await db.trips.update(id, { ...trip, updatedAt: Date.now() });
 }
 
 // DELETE: removes a journey together with all of its places.

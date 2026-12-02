@@ -1,33 +1,46 @@
 import { Link, useParams } from 'react-router';
 import PageHeader from '../components/PageHeader.jsx';
 import EmptyState from '../components/EmptyState.jsx';
+import InkLoader from '../components/InkLoader.jsx';
+import TripNotFound from '../components/TripNotFound.jsx';
 import Icon from '../components/Icon.jsx';
 import useDocumentTitle from '../hooks/useDocumentTitle.js';
+import { useTrip } from '../hooks/useTrips.js';
+import { formatDateRange } from '../utils/format.js';
 
 // Detail page for one journey, opened at /trips/:tripId.
-// useParams() reads the ":tripId" part of the URL, e.g. "3" for /trips/3.
-// The real journey data is loaded from IndexedDB in step 3; this is the page layout.
+// useParams() reads the ":tripId" part of the URL, and useTrip() loads that
+// journey from IndexedDB. Because it is a live query, the page updates by itself
+// right after the journey is edited.
 function TripDetailPage() {
   const { tripId } = useParams();
-  useDocumentTitle('Journey');
+  const { trip, isLoading, notFound } = useTrip(tripId);
+  useDocumentTitle(trip?.name ?? 'Journey');
+
+  if (isLoading) return <InkLoader />;
+  if (notFound) return <TripNotFound />;
+
+  const dates = formatDateRange(trip.startDate, trip.endDate);
 
   return (
     <>
       <PageHeader
-        title="Journey"
-        subtitle={`Journey #${tripId}`}
+        title={trip.name}
+        subtitle={[trip.destination, dates].filter(Boolean).join(' · ')}
         showBack
         actions={
-          <Link to={`/trips/${tripId}/edit`} className="icon-btn" aria-label="Edit journey">
+          <Link to={`/trips/${trip.id}/edit`} className="icon-btn" aria-label="Edit journey">
             <Icon name="edit" />
           </Link>
         }
       />
 
-      {/* Cover photo area */}
+      {/* Cover photo area (photos are added in step 6) */}
       <div className="cover-placeholder" aria-hidden="true">
         <span className="brush">游</span>
       </div>
+
+      {trip.description && <p className="trip-description">{trip.description}</p>}
 
       {/* Summary numbers (filled in step 7) */}
       <dl className="stats">

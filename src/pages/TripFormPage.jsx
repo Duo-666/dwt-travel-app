@@ -1,30 +1,67 @@
-import { useParams } from 'react-router';
+import { useNavigate, useParams } from 'react-router';
 import PageHeader from '../components/PageHeader.jsx';
+import TripForm from '../components/TripForm.jsx';
+import TripNotFound from '../components/TripNotFound.jsx';
+import InkLoader from '../components/InkLoader.jsx';
 import useDocumentTitle from '../hooks/useDocumentTitle.js';
+import useGoBack from '../hooks/useGoBack.js';
+import { useTrip } from '../hooks/useTrips.js';
+import { addTrip, updateTrip } from '../db/trips.js';
 
 // One page for both creating and editing a journey:
 //   /trips/new          -> no tripId in the URL -> "create" mode
 //   /trips/:tripId/edit -> tripId is present    -> "edit" mode
-// Reusing one component keeps the form fields and validation in a single place.
+// Both modes use the same <TripForm>; only the save function is different.
 function TripFormPage() {
   const { tripId } = useParams();
-  const isEditing = Boolean(tripId);
-  const title = isEditing ? 'Edit journey' : 'Begin a journey';
+  return tripId ? <EditTrip tripId={tripId} /> : <NewTrip />;
+}
 
-  useDocumentTitle(title);
+function NewTrip() {
+  const navigate = useNavigate();
+  const goBack = useGoBack('/');
+  useDocumentTitle('Begin a journey');
+
+  async function handleCreate(values) {
+    const id = await addTrip(values);
+    // "replace" swaps the form out of the browser history, so pressing Back
+    // on the new journey goes to the list instead of reopening the form
+    navigate(`/trips/${id}`, { replace: true });
+  }
 
   return (
     <>
-      <PageHeader
-        title={title}
-        subtitle={isEditing ? `Journey #${tripId}` : 'Every scroll starts with a first stroke.'}
-        showBack
-      />
+      <PageHeader title="Begin a journey" subtitle="Every scroll starts with a first stroke." showBack />
+      <TripForm onSubmit={handleCreate} onCancel={goBack} submitLabel="Begin journey" />
+    </>
+  );
+}
 
-      <div className="placeholder-box">
-        <p>The journey form comes in step 3:</p>
-        <p className="muted">Name · Destination · Start and end dates · Description · Cover photo</p>
-      </div>
+function EditTrip({ tripId }) {
+  const { trip, isLoading, notFound } = useTrip(tripId);
+  // After saving (or cancelling) return to the journey we came from
+  const goBack = useGoBack(`/trips/${tripId}`);
+  useDocumentTitle('Edit journey');
+
+  if (isLoading) return <InkLoader />;
+  if (notFound) return <TripNotFound />;
+
+  async function handleUpdate(values) {
+    await updateTrip(trip.id, values);
+    goBack();
+  }
+
+  return (
+    <>
+      <PageHeader title="Edit journey" subtitle={trip.name} showBack backTo={`/trips/${trip.id}`} />
+      {/* key makes React build a fresh form if a different journey is opened */}
+      <TripForm
+        key={trip.id}
+        initialValues={trip}
+        onSubmit={handleUpdate}
+        onCancel={goBack}
+        submitLabel="Save changes"
+      />
     </>
   );
 }
