@@ -28,11 +28,30 @@ export function validateStop(values, trip) {
     }
   }
 
+  // Location is optional, but if one coordinate is given both must be valid
+  const lat = String(values.lat ?? '').trim();
+  const lng = String(values.lng ?? '').trim();
+  if (lat || lng) {
+    const latError = checkCoordinate(lat, 90, 'Latitude', '25.2736');
+    const lngError = checkCoordinate(lng, 180, 'Longitude', '110.2900');
+    if (latError) errors.lat = latError;
+    if (lngError) errors.lng = lngError;
+  }
+
   if (values.note.length > STOP_LIMITS.note) {
     errors.note = `Keep the note under ${STOP_LIMITS.note} characters.`;
   }
 
   return errors;
+}
+
+// A coordinate must be a number between -limit and +limit
+function checkCoordinate(text, limit, label, example) {
+  if (!text) return `${label} is missing.`;
+  const n = Number(text);
+  if (!Number.isFinite(n)) return `${label} must be a number, like ${example}.`;
+  if (n < -limit || n > limit) return `${label} must be between −${limit} and ${limit}.`;
+  return null;
 }
 
 export const TRIP_LIMITS = {

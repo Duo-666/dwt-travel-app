@@ -651,6 +651,106 @@ img { max-width: 100%; display: block; }
   margin-top: 0.5rem;
 }
 
+/* ---------- Location field (GPS) ---------- */
+
+.location {
+  margin: 0;
+  padding: 0.9rem 1rem 1rem;
+  border: 1px solid var(--wash);
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.3);
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  min-width: 0;
+}
+
+.location legend {
+  padding: 0 0.35rem;
+  margin-left: -0.35rem;
+}
+
+.location__value {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  color: var(--dai);
+}
+
+.location__value p {
+  margin: 0;
+}
+
+/* Coordinates use the plain body font: the serif's old-style digits make
+   "110.29" look like "I I0.29", and numbers must be easy to read here */
+.location__coords {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.location__detail {
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+.location__empty {
+  margin: 0;
+  color: var(--ink-faint);
+  font-style: italic;
+}
+
+.location__warning,
+.location__error {
+  margin: 0;
+  padding: 0.55rem 0.75rem;
+  border-left: 3px solid;
+  font-size: 0.9rem;
+}
+
+.location__warning {
+  border-color: #b8862e;
+  background: rgba(184, 134, 46, 0.1);
+  color: #6b4e12;
+}
+
+.location__error {
+  border-color: var(--seal);
+  background: rgba(168, 50, 42, 0.08);
+  color: var(--seal-dark);
+}
+
+.location__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* Small turning brush circle while the GPS is searching */
+.location__spinner {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2.5px solid var(--ink-faint);
+  border-top-color: var(--ink);
+  animation: ink-spin 0.9s linear infinite;
+}
+
+/* A button that looks like a text link */
+.link-btn {
+  align-self: flex-start;
+  padding: 0.2rem 0;
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: 0.88rem;
+  color: var(--dai);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
 .trip-description {
   margin: 1rem 0 0;
   white-space: pre-line; /* keep the line breaks the user typed */
@@ -833,6 +933,7 @@ img { max-width: 100%; display: block; }
   font-family: var(--font-display);
   font-size: 1.6rem;
   font-weight: 600;
+  font-variant-numeric: lining-nums; /* full-height digits, easier to read */
 }
 
 /* ---------- About page ---------- */

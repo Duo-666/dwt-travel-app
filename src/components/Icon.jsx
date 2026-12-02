@@ -24,6 +24,14 @@ const PATHS = {
       <circle cx="12" cy="13" r="3.5" />
     </>
   ),
+  locate: (
+    <>
+      {/* Crosshair: "find my position" */}
+      <circle cx="12" cy="12" r="6.5" />
+      <circle cx="12" cy="12" r="1.8" />
+      <path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" />
+    </>
+  ),
   pin: (
     <>
       <path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0C18.5 15 12 21 12 21z" />

@@ -1,10 +1,12 @@
 import FormField from './FormField.jsx';
 import FormActions from './FormActions.jsx';
+import LocationField from './LocationField.jsx';
 import useForm from '../hooks/useForm.js';
 import { validateStop, STOP_LIMITS } from '../utils/validation.js';
 import { todayISO } from '../utils/format.js';
 
-const FIELD_ORDER = ['title', 'date', 'note'];
+// Screen order, used to move focus to the first field with an error
+const FIELD_ORDER = ['title', 'date', 'lat', 'lng', 'note'];
 
 // The place form, used for both "new" and "edit".
 //   trip          - the journey this place belongs to (for the date range)
@@ -12,14 +14,15 @@ const FIELD_ORDER = ['title', 'date', 'note'];
 //   onSubmit      - async function that saves the values
 // It uses the same useForm hook as the journey form; only the fields differ.
 function StopForm({ trip, initialValues, onSubmit, onCancel, submitLabel = 'Save place' }) {
-  const { values, errorFor, inputProps, handleSubmit, saving, saveError, formRef } = useForm({
+  const form = useForm({
     initialValues: {
       title: initialValues?.title ?? '',
       date: initialValues?.date ?? defaultDate(trip),
       note: initialValues?.note ?? '',
-      // Kept so they are saved back unchanged; GPS (step 5) and photo (step 6) will edit them
-      lat: initialValues?.lat ?? null,
-      lng: initialValues?.lng ?? null,
+      // Coordinates are kept as text while editing (so they can be typed by hand);
+      // the data layer turns them back into numbers when saving
+      lat: initialValues?.lat != null ? String(initialValues.lat) : '',
+      lng: initialValues?.lng != null ? String(initialValues.lng) : '',
       accuracy: initialValues?.accuracy ?? null,
     },
     // validateStop also needs the journey, so wrap it in a function of the values only
@@ -28,6 +31,7 @@ function StopForm({ trip, initialValues, onSubmit, onCancel, submitLabel = 'Save
     fieldOrder: FIELD_ORDER,
     idPrefix: 'stop',
   });
+  const { values, errorFor, inputProps, handleSubmit, saving, saveError, formRef } = form;
 
   const lastDay = trip.endDate || trip.startDate;
 
@@ -49,6 +53,9 @@ function StopForm({ trip, initialValues, onSubmit, onCancel, submitLabel = 'Save
         {/* min / max limit the date picker to the days of the journey */}
         <input {...inputProps('date')} type="date" className="input" min={trip.startDate} max={lastDay} required />
       </FormField>
+
+      {/* Device API: GPS location */}
+      <LocationField form={form} />
 
       <FormField
         id="stop-note"
