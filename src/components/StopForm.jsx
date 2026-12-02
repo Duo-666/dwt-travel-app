@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import FormField from './FormField.jsx';
 import FormActions from './FormActions.jsx';
 import LocationField from './LocationField.jsx';
+import PhotoField from './PhotoField.jsx';
 import useForm from '../hooks/useForm.js';
 import { validateStop, STOP_LIMITS } from '../utils/validation.js';
 import { todayISO } from '../utils/format.js';
@@ -14,6 +16,8 @@ const FIELD_ORDER = ['title', 'date', 'lat', 'lng', 'note'];
 //   onSubmit      - async function that saves the values
 // It uses the same useForm hook as the journey form; only the fields differ.
 function StopForm({ trip, initialValues, onSubmit, onCancel, submitLabel = 'Save place' }) {
+  // True while a photo is being resized; Save is disabled until it is ready
+  const [photoBusy, setPhotoBusy] = useState(false);
   const form = useForm({
     initialValues: {
       title: initialValues?.title ?? '',
@@ -24,6 +28,7 @@ function StopForm({ trip, initialValues, onSubmit, onCancel, submitLabel = 'Save
       lat: initialValues?.lat != null ? String(initialValues.lat) : '',
       lng: initialValues?.lng != null ? String(initialValues.lng) : '',
       accuracy: initialValues?.accuracy ?? null,
+      photo: initialValues?.photo ?? null, // a Blob or null
     },
     // validateStop also needs the journey, so wrap it in a function of the values only
     validate: (v) => validateStop(v, trip),
@@ -31,7 +36,7 @@ function StopForm({ trip, initialValues, onSubmit, onCancel, submitLabel = 'Save
     fieldOrder: FIELD_ORDER,
     idPrefix: 'stop',
   });
-  const { values, errorFor, inputProps, handleSubmit, saving, saveError, formRef } = form;
+  const { values, setValue, errorFor, inputProps, handleSubmit, saving, saveError, formRef } = form;
 
   const lastDay = trip.endDate || trip.startDate;
 
@@ -57,6 +62,14 @@ function StopForm({ trip, initialValues, onSubmit, onCancel, submitLabel = 'Save
       {/* Device API: GPS location */}
       <LocationField form={form} />
 
+      {/* Device API: camera */}
+      <PhotoField
+        label="Photo"
+        value={values.photo}
+        onChange={(photo) => setValue('photo', photo)}
+        onBusyChange={setPhotoBusy}
+      />
+
       <FormField
         id="stop-note"
         label="Note"
@@ -71,7 +84,13 @@ function StopForm({ trip, initialValues, onSubmit, onCancel, submitLabel = 'Save
         />
       </FormField>
 
-      <FormActions saving={saving} saveError={saveError} submitLabel={submitLabel} onCancel={onCancel} />
+      <FormActions
+        saving={saving}
+        busy={photoBusy}
+        saveError={saveError}
+        submitLabel={submitLabel}
+        onCancel={onCancel}
+      />
     </form>
   );
 }

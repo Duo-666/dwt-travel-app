@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import FormField from './FormField.jsx';
 import FormActions from './FormActions.jsx';
+import PhotoField from './PhotoField.jsx';
 import useForm from '../hooks/useForm.js';
 import { validateTrip, TRIP_LIMITS } from '../utils/validation.js';
 import { todayISO } from '../utils/format.js';
@@ -13,13 +15,16 @@ const FIELD_ORDER = ['name', 'destination', 'startDate', 'endDate', 'description
 //   submitLabel   - text of the save button
 // All form behaviour (state, validation, saving) comes from the useForm hook.
 function TripForm({ initialValues, onSubmit, onCancel, submitLabel = 'Save journey' }) {
-  const { values, errorFor, inputProps, handleSubmit, saving, saveError, formRef } = useForm({
+  // True while a photo is being resized; Save is disabled until it is ready
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const { values, setValue, errorFor, inputProps, handleSubmit, saving, saveError, formRef } = useForm({
     initialValues: {
       name: initialValues?.name ?? '',
       destination: initialValues?.destination ?? '',
       startDate: initialValues?.startDate ?? todayISO(), // a sensible default for a new journey
       endDate: initialValues?.endDate ?? '',
       description: initialValues?.description ?? '',
+      coverPhoto: initialValues?.coverPhoto ?? null, // a Blob or null
     },
     validate: validateTrip,
     onSubmit,
@@ -78,7 +83,20 @@ function TripForm({ initialValues, onSubmit, onCancel, submitLabel = 'Save journ
         />
       </FormField>
 
-      <FormActions saving={saving} saveError={saveError} submitLabel={submitLabel} onCancel={onCancel} />
+      <PhotoField
+        label="Cover photo"
+        value={values.coverPhoto}
+        onChange={(photo) => setValue('coverPhoto', photo)}
+        onBusyChange={setPhotoBusy}
+      />
+
+      <FormActions
+        saving={saving}
+        busy={photoBusy}
+        saveError={saveError}
+        submitLabel={submitLabel}
+        onCancel={onCancel}
+      />
     </form>
   );
 }

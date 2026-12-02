@@ -751,6 +751,53 @@ img { max-width: 100%; display: block; }
   cursor: pointer;
 }
 
+/* ---------- Photo field (camera) ---------- */
+
+.photo-field {
+  margin: 0;
+  padding: 0.9rem 1rem 1rem;
+  border: 1px solid var(--wash);
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.3);
+  min-width: 0;
+}
+
+.photo-field > * + * {
+  margin-top: 0.7rem;
+}
+
+/* contain: show the whole photo, portrait or landscape, without cropping */
+.photo-field__preview {
+  width: 100%;
+  max-height: 320px;
+  object-fit: contain;
+  border-radius: 4px;
+  background: var(--paper-deep);
+}
+
+.photo-field__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  height: 120px;
+  border-radius: 4px;
+  background: var(--paper-deep);
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.photo-field__status {
+  margin-bottom: 0;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+
+.photo-field__status:empty {
+  margin: 0;
+}
+
 .trip-description {
   margin: 1rem 0 0;
   white-space: pre-line; /* keep the line breaks the user typed */
