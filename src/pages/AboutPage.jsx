@@ -1,4 +1,5 @@
 import PageHeader from '../components/PageHeader.jsx';
+import InstallCard from '../components/InstallCard.jsx';
 import InkSeal from '../components/InkSeal.jsx';
 import useDocumentTitle from '../hooks/useDocumentTitle.js';
 
@@ -22,6 +23,8 @@ function AboutPage() {
           </p>
         </div>
       </div>
+
+      <InstallCard />
 
       <h2 className="section-title">What it does</h2>
       <ul className="feature-list">

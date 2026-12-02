@@ -21,6 +21,7 @@ function RouteMap({ trip, stops }) {
           className="route-map__tiles"
           url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
           maxZoom={19}
+          crossOrigin="anonymous" // lets the service worker store the map images for offline use
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
           eventHandlers={{
             tileerror: () => setTilesFailed(true),

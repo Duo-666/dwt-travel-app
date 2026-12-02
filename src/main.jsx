@@ -3,6 +3,8 @@ import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router';
 import App from './App.jsx';
 import { requestPersistentStorage } from './db/db.js';
+// Loaded here so it is already listening when the browser offers to install the app
+import './hooks/useInstallPrompt.js';
 
 // Serif display font, bundled with the app (Latin characters only) so it works offline
 import '@fontsource/cormorant-garamond/latin-500.css';

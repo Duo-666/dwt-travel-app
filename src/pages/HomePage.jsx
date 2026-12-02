@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import InkHero from '../components/InkHero.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import InkLoader from '../components/InkLoader.jsx';
+import InstallCard from '../components/InstallCard.jsx';
 import TripCard from '../components/TripCard.jsx';
 import Icon from '../components/Icon.jsx';
 import useDocumentTitle from '../hooks/useDocumentTitle.js';
@@ -36,6 +37,7 @@ function HomePage() {
             </Link>
           }
         />
+        <InstallCard dismissible />
       </>
     );
   }
@@ -53,6 +55,8 @@ function HomePage() {
       <p className="visually-hidden">
         {trips.length} {trips.length === 1 ? 'journey' : 'journeys'} recorded
       </p>
+
+      <InstallCard dismissible />
 
       <ul className="trip-list">
         {trips.map((trip, index) => (
