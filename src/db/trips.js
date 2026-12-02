@@ -47,7 +47,8 @@ export async function listTrips() {
 }
 
 // READ: all journeys (newest first), each with its number of places, number of
-// photos and route distance. Used by the journey cards on the home page.
+// photos, route distance (for the cards on the home page) and the names of its
+// places (so the search can find them).
 export async function listTripSummaries() {
   // Two queries in total, no matter how many journeys there are
   const [trips, stops] = await Promise.all([listTrips(), db.stops.toArray()]);
@@ -59,7 +60,14 @@ export async function listTripSummaries() {
     stopsByTrip.get(stop.tripId).push(stop);
   }
 
-  return trips.map((trip) => ({ ...trip, ...getTripStats(trip, stopsByTrip.get(trip.id) ?? []) }));
+  return trips.map((trip) => {
+    const tripStops = stopsByTrip.get(trip.id) ?? [];
+    return {
+      ...trip,
+      ...getTripStats(trip, tripStops),
+      stopTitles: tripStops.map((stop) => stop.title),
+    };
+  });
 }
 
 // UPDATE: changes the given fields of an existing journey.

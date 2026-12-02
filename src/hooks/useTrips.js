@@ -11,7 +11,7 @@ import { getTrip, listTripSummaries, toId } from '../db/trips.js';
 // While the first query is still running, useLiveQuery returns undefined.
 // We use that to tell "still loading" apart from "loaded".
 
-// All journeys, newest first, each with stopCount and photoCount.
+// All journeys, newest first, each with stopCount, photoCount, distanceKm and stopTitles.
 export function useTrips() {
   const trips = useLiveQuery(() => listTripSummaries(), []);
 

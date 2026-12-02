@@ -982,6 +982,47 @@ img { max-width: 100%; display: block; }
   white-space: nowrap;
 }
 
+/* Search box and sort menu; the menu moves below the box on very narrow screens */
+.trip-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.trip-toolbar__search {
+  position: relative;
+  flex: 1 1 160px;
+}
+
+.trip-toolbar__search svg {
+  position: absolute;
+  left: 0.1rem;
+  top: 14px;
+  color: var(--ink-soft);
+  pointer-events: none; /* a tap on the icon still reaches the search box */
+}
+
+.trip-toolbar__search .input {
+  padding-left: 1.8rem;
+  appearance: none; /* removes the rounded box iPhones draw around search fields */
+}
+
+.trip-toolbar__sort {
+  width: auto;
+  cursor: pointer;
+}
+
+.trip-results {
+  margin: 0 0 0.9rem;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+}
+
+.trip-results:empty {
+  margin: 0;
+}
+
 .trip-list {
   list-style: none;
   margin: 0;
