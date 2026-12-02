@@ -1,9 +1,10 @@
 import PageHeader from '../components/PageHeader.jsx';
+import BackupPanel from '../components/BackupPanel.jsx';
 import InstallCard from '../components/InstallCard.jsx';
 import InkSeal from '../components/InkSeal.jsx';
 import useDocumentTitle from '../hooks/useDocumentTitle.js';
 
-// About page: explains the app. Backup export / import will be added here in step 10.
+// About page: explains the app and offers backup export / import.
 function AboutPage() {
   useDocumentTitle('About');
 
@@ -31,14 +32,18 @@ function AboutPage() {
         <li>Keep journeys with dates, a description and a cover photo</li>
         <li>Add the places you visit, with notes, photos and GPS location</li>
         <li>See your route on a map, with distance and photo totals</li>
+        <li>Search and sort your journeys, and share them with friends</li>
         <li>Works offline and can be installed on your phone</li>
-        <li>Everything is stored only on this device</li>
       </ul>
+
+      <BackupPanel />
 
       <h2 className="section-title">Privacy</h2>
       <p className="muted">
-        Your journeys, photos and locations never leave your phone. They are saved in your browser's
-        local database (IndexedDB), and there is no account or server.
+        Your journeys, photos and locations are saved only on this device, in your browser's local
+        database (IndexedDB). There is no account or server, and nothing is sent to anyone unless you
+        share or export it yourself. The map background is loaded from OpenStreetMap, which can see
+        which area of the map you are looking at.
       </p>
     </>
   );

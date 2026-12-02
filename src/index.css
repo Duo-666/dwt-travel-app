@@ -1232,6 +1232,20 @@ img { max-width: 100%; display: block; }
   opacity: 0.85;
 }
 
+.backup-message {
+  margin: 0.7rem 0 0;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+
+.backup-message:empty {
+  margin: 0;
+}
+
+.backup-message + .location__error {
+  margin-top: 0.7rem;
+}
+
 /* ---------- Ink-wash hero (home page) ---------- */
 
 .ink-hero {
