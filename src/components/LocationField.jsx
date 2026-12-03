@@ -53,8 +53,13 @@ function LocationField({ form }) {
     const props = inputProps(field);
     return {
       ...props,
+      type: 'text',
+      // No inputMode="decimal": the iPhone's decimal keyboard has no minus key
+      autoComplete: 'off',
+      autoCorrect: 'off',
+      spellCheck: false,
       onChange: (event) => {
-        props.onChange(event);
+        setValue(field, tidyNumber(event.target.value));
         setValue('accuracy', null);
       },
     };
@@ -131,15 +136,21 @@ function LocationField({ form }) {
       {showManual && (
         <div className="form__row">
           <FormField id="stop-lat" label="Latitude" error={errorFor('lat')} hint="−90 to 90">
-            <input {...manualProps('lat')} type="text" inputMode="decimal" className="input" placeholder="25.2736" />
+            <input {...manualProps('lat')} className="input" placeholder="25.2736" />
           </FormField>
           <FormField id="stop-lng" label="Longitude" error={errorFor('lng')} hint="−180 to 180">
-            <input {...manualProps('lng')} type="text" inputMode="decimal" className="input" placeholder="110.2900" />
+            <input {...manualProps('lng')} className="input" placeholder="110.2900" />
           </FormField>
         </div>
       )}
     </fieldset>
   );
+}
+
+// Phone keyboards can type other kinds of minus and point (− – — － and 。 ．),
+// which JavaScript does not read as part of a number
+function tidyNumber(text) {
+  return text.replace(/[−–—－]/g, '-').replace(/[。．]/g, '.');
 }
 
 // 12 -> '12 m', 1500 -> '1.5 km'
