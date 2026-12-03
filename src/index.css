@@ -18,6 +18,7 @@
 :root {
   /* Colour palette */
   --paper: #f3ede1;          /* rice paper background */
+  --paper-page: #f1ebdf;     /* how the paper looks with its texture: top header */
   --paper-card: #f9f5ec;     /* lighter paper for cards */
   --paper-deep: #e9e1d1;     /* darker paper for wells / inputs */
   --ink: #1a1a1a;            /* thick ink: main text */
@@ -60,18 +61,9 @@ body {
   margin: 0;
   min-height: 100vh;
   background-color: var(--paper);
-}
-
-/* Rice-paper fibre texture: an SVG noise pattern laid over the whole page.
-   pointer-events: none lets taps pass straight through it. */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  pointer-events: none;
-  opacity: 0.55;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .3  0 0 0 0 .22  0 0 0 .09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  /* Rice-paper fibre texture: an SVG noise pattern. It is a background and not a fixed
+     layer on top of the page, because iOS looks at fixed layers to colour the screen edges. */
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .3  0 0 0 0 .22  0 0 0 .05 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 
 h1,
@@ -193,14 +185,15 @@ img { max-width: 100%; display: block; }
 
 /* ---------- Top header ---------- */
 
+/* Solid colour, no backdrop-filter: iOS 26 continues the colour of a solid header behind
+   the status bar. With a see-through header it blurred the logo instead, and in Safari
+   the page text was visible above the header. */
 .app-header {
   position: sticky;
   top: 0;
   z-index: 20;
   padding-top: env(safe-area-inset-top);
-  background: rgba(243, 237, 225, 0.9);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background-color: var(--paper-page);
 }
 
 .app-header__inner {
@@ -236,9 +229,7 @@ img { max-width: 100%; display: block; }
   bottom: 0;
   z-index: 20;
   padding-bottom: env(safe-area-inset-bottom);
-  background: rgba(249, 245, 236, 0.92);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background-color: var(--paper-card); /* solid for the same reason as the header */
   border-top: 1px solid var(--wash);
 }
 
