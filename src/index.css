@@ -22,7 +22,8 @@
   --paper-deep: #e9e1d1;     /* darker paper for wells / inputs */
   --ink: #1a1a1a;            /* thick ink: main text */
   --ink-soft: #5f5a52;       /* light ink: secondary text */
-  --ink-faint: #a49d90;      /* faint ink: borders, placeholders */
+  --ink-faint: #a49d90;      /* faint ink: borders and lines, too pale for text */
+  --ink-hint: #746d61;       /* placeholders: pale but still readable on paper */
   --wash: rgba(26, 26, 26, 0.07); /* ink wash for hover and dividers */
   --seal: #a8322a;           /* vermilion seal red: primary actions */
   --seal-dark: #7d241e;
@@ -80,6 +81,7 @@ h3 {
   font-weight: 600;
   line-height: 1.15;
   margin: 0 0 0.5rem;
+  text-wrap: balance; /* avoids a single word alone on the last line */
 }
 
 h1 { font-size: 2rem; }
@@ -176,6 +178,13 @@ img { max-width: 100%; display: block; }
   max-width: var(--content-max);
   margin: 0 auto;
   padding: 1rem 1rem calc(var(--nav-h) + 2rem + env(safe-area-inset-bottom));
+  overflow-wrap: anywhere; /* a very long word breaks instead of widening the page */
+}
+
+/* While a message floats above the navigation, add room at the end of the page,
+   so whatever is behind the message can be scrolled into view */
+.app-shell:has(.app-status__message) .app-main {
+  padding-bottom: calc(var(--nav-h) + 8rem + env(safe-area-inset-bottom));
 }
 
 /* ---------- Top header ---------- */
@@ -358,8 +367,8 @@ img { max-width: 100%; display: block; }
 
 .page-header {
   display: flex;
-  align-items: center;
-  gap: 0.5rem;
+  align-items: flex-start; /* buttons stay at the top next to a long title */
+  gap: 0.25rem;
   margin-bottom: 1.25rem;
 }
 
@@ -367,14 +376,25 @@ img { max-width: 100%; display: block; }
   margin: 0;
 }
 
-.page-header__text {
-  flex: 1;
-  min-width: 0; /* lets long titles wrap instead of pushing the actions off screen */
+/* The buttons are larger than their icons: moving them outwards lines up the
+   icons with the page edges and leaves more room for the title */
+.page-header > .icon-btn {
+  margin-left: -0.75rem;
 }
 
 .page-header__actions {
   display: flex;
-  gap: 0.25rem;
+  margin-right: -0.6rem;
+}
+
+.page-header > .icon-btn + .page-header__text h1 {
+  padding-top: 0.2rem;
+  font-size: 1.8rem;
+}
+
+.page-header__text {
+  flex: 1;
+  min-width: 0; /* lets long titles wrap instead of pushing the actions off screen */
 }
 
 .page-header__subtitle {
@@ -444,8 +464,8 @@ img { max-width: 100%; display: block; }
 }
 
 .icon-btn {
-  width: 40px;
-  height: 40px;
+  width: 44px; /* recommended minimum size for a finger */
+  height: 44px;
   flex-shrink: 0;
   display: grid;
   place-items: center;
@@ -498,7 +518,7 @@ img { max-width: 100%; display: block; }
 }
 
 .btn--small {
-  min-height: 34px;
+  min-height: 40px;
   padding: 0 0.85rem;
   font-size: 0.88rem;
 }
@@ -729,7 +749,7 @@ img { max-width: 100%; display: block; }
 }
 
 .input::placeholder {
-  color: var(--ink-faint);
+  color: var(--ink-hint);
 }
 
 .input:hover {
@@ -763,7 +783,7 @@ img { max-width: 100%; display: block; }
 }
 
 .field__hint {
-  color: var(--ink-faint);
+  color: var(--ink-soft);
 }
 
 .form__save-error {
@@ -827,7 +847,7 @@ img { max-width: 100%; display: block; }
 
 .location__empty {
   margin: 0;
-  color: var(--ink-faint);
+  color: var(--ink-soft);
   font-style: italic;
 }
 
@@ -1261,6 +1281,7 @@ img { max-width: 100%; display: block; }
   left: 1.5rem;
   width: 11ch;
   margin: 0;
+  text-wrap: wrap;
   font-size: 1.9rem;
   line-height: 1.1;
 }
@@ -1304,6 +1325,41 @@ img { max-width: 100%; display: block; }
 
 @media (prefers-reduced-motion: reduce) {
   .ink-layer { animation: none; }
+}
+
+/* On a wide window the painting no longer touches the screen edges, so its sides
+   fade into the paper, and it moves up to leave room for the button below */
+@media (min-width: 640px) {
+  .ink-hero {
+    padding-top: 30px;
+  }
+
+  /* Several steps instead of one straight fade, so no edge is visible where it ends */
+  .ink-hero__art {
+    --side-fade: linear-gradient(
+      90deg,
+      transparent,
+      rgba(0, 0, 0, 0.2) 5%,
+      rgba(0, 0, 0, 0.75) 14%,
+      rgba(0, 0, 0, 0.95) 20%,
+      #000 26%,
+      #000 74%,
+      rgba(0, 0, 0, 0.95) 80%,
+      rgba(0, 0, 0, 0.75) 86%,
+      rgba(0, 0, 0, 0.2) 95%,
+      transparent
+    );
+    -webkit-mask-image: var(--side-fade);
+    mask-image: var(--side-fade);
+  }
+
+  .trip-card__cover {
+    height: 190px;
+  }
+
+  .detail-cover {
+    height: 260px;
+  }
 }
 
 /* ---------- Empty state ---------- */

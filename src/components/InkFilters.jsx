@@ -40,8 +40,10 @@ function InkFilters() {
           <feGaussianBlur stdDeviation="1.4" />
         </filter>
 
-        {/* Soft mist that drifts between mountain layers */}
-        <filter id="ink-mist">
+        {/* Soft mist that drifts between mountain layers. The blur spreads far beyond
+            the thin shape, so the filter area is much taller than the shape itself;
+            otherwise the mist would be cut off in a straight line. */}
+        <filter id="ink-mist" x="-20%" y="-150%" width="140%" height="400%">
           <feGaussianBlur stdDeviation="9" />
         </filter>
 
