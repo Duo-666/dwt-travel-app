@@ -45,7 +45,7 @@
 
   font-family: var(--font-body);
   color: var(--ink);
-  background: var(--paper);
+  background: var(--paper-page); /* seen when an iPhone pulls the page past its end */
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
@@ -166,6 +166,7 @@ img { max-width: 100%; display: block; }
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  padding-top: calc(var(--header-h) + env(safe-area-inset-top)); /* room for the fixed header */
 }
 
 .app-main {
@@ -187,10 +188,14 @@ img { max-width: 100%; display: block; }
 
 /* Solid colour, no backdrop-filter: iOS 26 continues the colour of a solid header behind
    the status bar. With a see-through header it blurred the logo instead, and in Safari
-   the page text was visible above the header. */
+   the page text was visible above the header.
+   Fixed, not sticky: a sticky header moves away with the page when an iPhone pulls the
+   page past its end. */
 .app-header {
-  position: sticky;
+  position: fixed;
   top: 0;
+  left: 0;
+  right: 0;
   z-index: 20;
   padding-top: env(safe-area-inset-top);
   background-color: var(--paper-page);
@@ -741,6 +746,17 @@ img { max-width: 100%; display: block; }
   font: inherit;
   font-size: 1.05rem; /* 16px or more stops iPhones from zooming into the field */
   transition: border-color 0.15s, background 0.15s;
+}
+
+/* iPhones draw date fields in their own style: wider than the form and with centred text */
+.input[type='date'] {
+  -webkit-appearance: none;
+  appearance: none;
+  min-width: 0;
+}
+
+.input::-webkit-date-and-time-value {
+  text-align: left;
 }
 
 .input::placeholder {

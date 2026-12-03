@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import InkSeal from './InkSeal.jsx';
 
-// Sticky top bar with the seal logo. Tapping it always returns to the home page.
+// Fixed top bar with the seal logo. Tapping it always returns to the home page.
 function AppHeader() {
   return (
     <header className="app-header">

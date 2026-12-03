@@ -190,7 +190,8 @@ The service worker saves the whole app on the first visit, so every page opens w
 and journeys can still be created, edited and deleted. Map images that were already viewed are kept
 for up to 30 days (300 images at most). In new areas the route is still drawn, without a background.
 
-When a new version is available, the app shows a message and updates only after the user presses **Update**.
+When a new version is available, the app shows a message. It updates when the user presses **Update**, or
+the next time the app is opened after being fully closed. It never reloads by itself while in use.
 
 ## Build and deployment
 
