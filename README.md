@@ -39,7 +39,7 @@ everything is saved on the device, and no account is needed.
 - **Journeys:** create, view, edit and delete journeys with dates, a description and a cover photo
 - **Places:** create, view, edit and delete the places of a journey, shown as a timeline by day
 - **Location:** save the current GPS position of a place, or type the coordinates
-- **Photos:** take a photo with the camera or choose one from the gallery
+- **Photos:** up to six photos for each place, taken with the camera or chosen from the gallery
 - **Route map:** numbered places joined in travel order
 - **Statistics:** number of places and photos, and the straight-line distance of the route
 - **Search and sort:** search by journey, destination, description or place name; four sort orders
@@ -168,16 +168,22 @@ functions in `db/`, so no other folder uses the database directly.
 
 ## How data is stored
 
-Data is saved in **IndexedDB**, in a database called `inkpath` with two tables:
+Data is saved in **IndexedDB**, in a database called `inkpath` with three tables:
 
 | Table | Fields |
 | --- | --- |
 | `trips` | `id`, `name`, `destination`, `startDate`, `endDate`, `description`, `coverPhoto`, `createdAt`, `updatedAt` |
-| `stops` | `id`, `tripId`, `title`, `note`, `date`, `lat`, `lng`, `accuracy`, `photo`, `createdAt`, `updatedAt` |
+| `stops` | `id`, `tripId`, `title`, `note`, `date`, `lat`, `lng`, `accuracy`, `createdAt`, `updatedAt` |
+| `photos` | `id`, `stopId`, `tripId`, `type`, `data` |
 
-- `tripId` links each place to its journey. Deleting a journey also deletes its places, in one transaction.
-- Photos are resized to at most 1600 pixels and stored as image files (Blobs). Resizing also removes
-  hidden data such as the GPS position inside the original photo.
+- `tripId` links each place to its journey. Deleting a journey also deletes its places and
+  photos, in one transaction.
+- Photos are resized to at most 1600 pixels. Resizing also removes hidden data such as the GPS position
+  inside the original photo.
+- Photos are stored as raw bytes (`ArrayBuffer`) and turned into image files (Blobs) when they are shown,
+  because iPhones sometimes fail to read Blobs back from IndexedDB. Photos of places have their own table,
+  so editing the text of a place never writes its photos again.
+- The database has a version number. Data saved by an older version is upgraded when the app opens.
 - Live queries update the screen whenever the data changes.
 - Only small preferences, such as the sort order, use `localStorage` or `sessionStorage`.
 

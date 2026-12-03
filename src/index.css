@@ -682,6 +682,17 @@ img { max-width: 100%; display: block; }
   gap: 0.25rem;
 }
 
+.stop-item__photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+/* Several photos: use the full width below the text */
+.stop-item:has(.stop-item__photos--row) { flex-wrap: wrap; }
+.stop-item:has(.stop-item__photos--row) .stop-item__text,
+.stop-item__photos--row { flex-basis: 100%; }
+
 .stop-item__thumb {
   width: 64px;
   height: 64px;
@@ -934,6 +945,45 @@ img { max-width: 100%; display: block; }
   object-fit: contain;
   border-radius: 4px;
   background: var(--paper-deep);
+}
+
+/* The photos of a place, two in a row */
+.photo-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+  margin-bottom: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.photo-grid__item {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--paper-deep);
+}
+
+.photo-grid__item img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.photo-grid__remove {
+  position: absolute;
+  top: 0.3rem;
+  right: 0.3rem;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 50%;
+  background: rgba(249, 245, 236, 0.9);
+  color: var(--seal-dark);
+  cursor: pointer;
 }
 
 .photo-field__empty {

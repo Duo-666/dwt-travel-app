@@ -1,4 +1,5 @@
 import Dexie from 'dexie';
+import { moveOldPhotos } from './movePhotos.js';
 
 // The app's local database. It lives in the browser's IndexedDB on this device,
 // so data stays after the app is closed, works offline, and never leaves the phone.
@@ -12,14 +13,24 @@ export const db = new Dexie('inkpath');
 db.version(1).stores({
   // A journey (trip)
   //   name, destination, startDate, endDate ('YYYY-MM-DD'), description,
-  //   coverPhoto (Blob or null), createdAt, updatedAt (timestamps in ms)
+  //   coverPhoto (photo or null), createdAt, updatedAt (timestamps in ms)
   trips: '++id, name, startDate, updatedAt',
 
   // A place visited on a journey (stop). tripId links it to its journey.
   //   tripId, title, note, date ('YYYY-MM-DD'), lat, lng, accuracy (metres),
-  //   photo (Blob or null), createdAt, updatedAt
+  //   createdAt, updatedAt
   stops: '++id, tripId, date',
 });
+
+// Schema version 2 adds a table, so a place can have several photos.
+// Dexie upgrades existing databases by itself; tables that are not listed stay as they are.
+db.version(2).stores({
+  // One photo of a place: stopId, tripId, type ('image/jpeg'), data (the bytes)
+  photos: '++id, stopId, tripId',
+});
+
+// Runs once each time the app opens the database, before any other query
+db.on('ready', (readyDb) => moveOldPhotos(readyDb));
 
 // Ask the browser to keep our data even when the device is low on storage.
 // Without this, browsers may clear IndexedDB of sites that are rarely used.

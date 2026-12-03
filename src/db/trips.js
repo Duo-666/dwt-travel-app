@@ -1,5 +1,7 @@
 import { db } from './db.js';
+import { countPhotosByTrip } from './photos.js';
 import { byTravelOrder } from './stops.js';
+import { photoToRecord, recordToPhoto } from '../utils/photoData.js';
 import { getTripStats } from '../utils/stats.js';
 
 // Data access layer for journeys (trips).
@@ -23,35 +25,40 @@ function cleanTrip(data) {
     startDate: data.startDate || '',
     endDate: data.endDate || '',
     description: data.description?.trim() ?? '',
-    coverPhoto: data.coverPhoto ?? null, // a Blob (image file) or null
+    coverPhoto: data.coverPhoto ?? null,
   };
 }
+
+// The cover is stored as bytes; the rest of the app gets a Blob it can show
+const withCoverBlob = (trip) => trip && { ...trip, coverPhoto: recordToPhoto(trip.coverPhoto) };
 
 // CREATE: saves a new journey and returns its new id.
 export async function addTrip(data) {
   const trip = cleanTrip(data);
   if (!trip.name) throw new Error('A journey needs a name.');
 
+  const coverPhoto = await photoToRecord(trip.coverPhoto);
   const now = Date.now();
-  return db.trips.add({ ...trip, createdAt: now, updatedAt: now });
+  return db.trips.add({ ...trip, coverPhoto, createdAt: now, updatedAt: now });
 }
 
 // READ: one journey by id, or undefined if it does not exist.
 export async function getTrip(id) {
-  return db.trips.get(id);
+  return withCoverBlob(await db.trips.get(id));
 }
 
 // READ: all journeys, newest start date first.
 export async function listTrips() {
-  return db.trips.orderBy('startDate').reverse().toArray();
+  const trips = await db.trips.orderBy('startDate').reverse().toArray();
+  return trips.map(withCoverBlob);
 }
 
 // READ: all journeys (newest first), each with its number of places, number of
 // photos, route distance (for the cards on the home page) and the names of its
 // places (so the search can find them).
 export async function listTripSummaries() {
-  // Two queries in total, no matter how many journeys there are
-  const [trips, stops] = await Promise.all([listTrips(), db.stops.toArray()]);
+  // Three queries in total, no matter how many journeys there are
+  const [trips, stops, photoCounts] = await Promise.all([listTrips(), db.stops.toArray(), countPhotosByTrip()]);
 
   // Group the places by journey, keeping travel order inside each group
   const stopsByTrip = new Map();
@@ -64,7 +71,7 @@ export async function listTripSummaries() {
     const tripStops = stopsByTrip.get(trip.id) ?? [];
     return {
       ...trip,
-      ...getTripStats(trip, tripStops),
+      ...getTripStats(trip, tripStops, photoCounts.get(trip.id) ?? 0),
       stopTitles: tripStops.map((stop) => stop.title),
     };
   });
@@ -80,14 +87,16 @@ export async function updateTrip(id, data) {
   const trip = cleanTrip({ ...existing, ...data });
   if (!trip.name) throw new Error('A journey needs a name.');
 
-  await db.trips.update(id, { ...trip, updatedAt: Date.now() });
+  const coverPhoto = await photoToRecord(trip.coverPhoto);
+  await db.trips.update(id, { ...trip, coverPhoto, updatedAt: Date.now() });
 }
 
-// DELETE: removes a journey together with all of its places.
-// Both deletes run in one transaction: either both succeed or neither does,
-// so we never leave "orphan" places that belong to a deleted journey.
+// DELETE: removes a journey together with all of its places and photos.
+// The deletes run in one transaction: either all succeed or none does,
+// so we never leave "orphan" places or photos that belong to a deleted journey.
 export async function deleteTrip(id) {
-  await db.transaction('rw', db.trips, db.stops, async () => {
+  await db.transaction('rw', db.trips, db.stops, db.photos, async () => {
+    await db.photos.where('tripId').equals(id).delete();
     await db.stops.where('tripId').equals(id).delete();
     await db.trips.delete(id);
   });

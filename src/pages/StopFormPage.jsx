@@ -120,7 +120,7 @@ function EditStop({ trip, stopId }) {
       <ConfirmDialog
         open={confirmOpen}
         title="Delete this place?"
-        message={`“${stop.title}” and its photo will be removed from this journey. This cannot be undone.`}
+        message={`“${stop.title}” and its photos will be removed from this journey. This cannot be undone.`}
         confirmLabel="Delete place"
         busy={deleting}
         error={deleteError}

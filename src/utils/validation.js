@@ -7,6 +7,7 @@ import { formatDate } from './format.js';
 export const STOP_LIMITS = {
   title: 80,
   note: 2000,
+  photos: 6,
 };
 
 // Checks the place form. `trip` is the journey the place belongs to, so the

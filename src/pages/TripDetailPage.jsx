@@ -39,7 +39,8 @@ function TripDetailPage() {
   if (notFound) return deleting ? <InkLoader label="Washing away the ink…" /> : <NotFoundState />;
 
   const dates = formatDateRange(trip.startDate, trip.endDate);
-  const stats = getTripStats(trip, stops);
+  const placePhotoCount = stops.reduce((total, stop) => total + stop.photos.length, 0);
+  const stats = getTripStats(trip, stops, placePhotoCount);
   const locatedStops = stops.filter(hasLocation);
   const placesText = stops.length === 1 ? '1 place' : `${stops.length} places`;
 

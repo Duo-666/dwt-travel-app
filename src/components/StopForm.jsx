@@ -2,7 +2,7 @@ import { useState } from 'react';
 import FormField from './FormField.jsx';
 import FormActions from './FormActions.jsx';
 import LocationField from './LocationField.jsx';
-import PhotoField from './PhotoField.jsx';
+import PhotoListField from './PhotoListField.jsx';
 import useForm from '../hooks/useForm.js';
 import { validateStop, STOP_LIMITS } from '../utils/validation.js';
 import { todayISO } from '../utils/format.js';
@@ -28,7 +28,7 @@ function StopForm({ trip, initialValues, onSubmit, onCancel, submitLabel = 'Save
       lat: initialValues?.lat != null ? String(initialValues.lat) : '',
       lng: initialValues?.lng != null ? String(initialValues.lng) : '',
       accuracy: initialValues?.accuracy ?? null,
-      photo: initialValues?.photo ?? null, // a Blob or null
+      photos: initialValues?.photos ?? [], // list of { id, blob }
     },
     // validateStop also needs the journey, so wrap it in a function of the values only
     validate: (v) => validateStop(v, trip),
@@ -63,10 +63,9 @@ function StopForm({ trip, initialValues, onSubmit, onCancel, submitLabel = 'Save
       <LocationField form={form} />
 
       {/* Device API: camera */}
-      <PhotoField
-        label="Photo"
-        value={values.photo}
-        onChange={(photo) => setValue('photo', photo)}
+      <PhotoListField
+        value={values.photos}
+        onChange={(photos) => setValue('photos', photos)}
         onBusyChange={setPhotoBusy}
       />
 

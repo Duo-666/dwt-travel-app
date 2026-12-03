@@ -1,10 +1,11 @@
-import { validateStop, validateTrip } from './validation.js';
+import { STOP_LIMITS, validateStop, validateTrip } from './validation.js';
 
 // Converts journeys to the text of a backup file and back again.
 // No database code here: db/backup.js reads and writes IndexedDB.
 
 const FORMAT = 'inkpath-backup';
-const VERSION = 1; // raise this if the structure of the file ever changes
+// Version 1 had one `photo` per place, version 2 has a list of `photos`. Both can be imported.
+const VERSION = 2;
 
 // ---------- Export ----------
 
@@ -15,8 +16,8 @@ export async function toBackupText(entries) {
     const places = [];
     for (const stop of stops) {
       // The ids are left out: the database gives new ones when importing
-      const { id, tripId, ...fields } = stop;
-      places.push({ ...fields, photo: await blobToDataUrl(stop.photo) });
+      const { id, tripId, photos, ...fields } = stop;
+      places.push({ ...fields, photos: await Promise.all(photos.map((photo) => blobToDataUrl(photo.blob))) });
     }
     const { id, ...fields } = trip;
     journeys.push({ ...fields, coverPhoto: await blobToDataUrl(trip.coverPhoto), places });
@@ -50,7 +51,7 @@ export function parseBackupText(text) {
   if (data?.format !== FORMAT || !Array.isArray(data.journeys)) {
     throw new Error('This file is not an Inkpath backup.');
   }
-  if (data.version !== VERSION) {
+  if (data.version !== 1 && data.version !== VERSION) {
     throw new Error('This backup was made by a different version of Inkpath. Update the app and try again.');
   }
   return data.journeys.map(parseJourney);
@@ -85,10 +86,12 @@ function parsePlace(raw, tripName) {
     lng: raw?.lng ?? null,
     accuracy: raw?.accuracy ?? null,
   };
-  if (!isDate(stop.date) || hasErrors(validateStop(stop))) {
+  const photos = raw?.photos ?? (raw?.photo ? [raw.photo] : []); // `photo`: version 1
+  const photosOk = Array.isArray(photos) && photos.length <= STOP_LIMITS.photos && !photos.includes(null);
+  if (!photosOk || !isDate(stop.date) || hasErrors(validateStop(stop))) {
     throw new Error(`A place in “${tripName}” is damaged. Nothing was imported.`);
   }
-  return { ...stop, photo: dataUrlToBlob(raw.photo), ...parseTimes(raw) };
+  return { ...stop, photos: photos.map((url) => ({ blob: dataUrlToBlob(url) })), ...parseTimes(raw) };
 }
 
 const toText = (value) => (typeof value === 'string' ? value : '');

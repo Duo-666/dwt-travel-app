@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import Icon from './Icon.jsx';
-import useObjectUrl from '../hooks/useObjectUrl.js';
+import PhotoImage from './PhotoImage.jsx';
 import { formatTripDay } from '../utils/format.js';
 
 // The places of a journey shown as a vertical timeline, like ink dots
@@ -25,9 +25,10 @@ function StopList({ trip, stops }) {
 }
 
 // One place: title, a short preview of the note, and small markers for
-// location and photo. Tapping it opens the place to edit.
+// location and photos. Tapping it opens the place to edit.
+// A single photo is shown next to the text, several photos in a row below it.
 function StopItem({ trip, stop }) {
-  const photoUrl = useObjectUrl(stop.photo);
+  const { photos } = stop;
   const hasLocation = stop.lat !== null && stop.lng !== null;
 
   return (
@@ -35,22 +36,28 @@ function StopItem({ trip, stop }) {
       <div className="stop-item__text">
         <h3 className="stop-item__title">{stop.title}</h3>
         {stop.note && <p className="stop-item__note">{stop.note}</p>}
-        {(hasLocation || stop.photo) && (
+        {(hasLocation || photos.length > 0) && (
           <p className="stop-item__meta">
             {hasLocation && (
               <span>
                 <Icon name="pin" size={14} /> {stop.lat.toFixed(4)}, {stop.lng.toFixed(4)}
               </span>
             )}
-            {stop.photo && (
+            {photos.length > 0 && (
               <span>
-                <Icon name="camera" size={14} /> Photo
+                <Icon name="camera" size={14} /> {photos.length === 1 ? '1 photo' : `${photos.length} photos`}
               </span>
             )}
           </p>
         )}
       </div>
-      {photoUrl && <img src={photoUrl} alt="" className="stop-item__thumb" />}
+      {photos.length > 0 && (
+        <div className={photos.length > 1 ? 'stop-item__photos stop-item__photos--row' : 'stop-item__photos'}>
+          {photos.map((photo) => (
+            <PhotoImage key={photo.id} blob={photo.blob} alt="" className="stop-item__thumb" />
+          ))}
+        </div>
+      )}
     </Link>
   );
 }

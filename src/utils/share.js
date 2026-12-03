@@ -1,6 +1,6 @@
 import { formatDateRange, formatTripDay } from './format.js';
 import { formatKm } from './geo.js';
-import { getTripStats } from './stats.js';
+import { getDistanceKm } from './stats.js';
 
 // Turns a journey into something that can be sent to another app.
 
@@ -11,7 +11,7 @@ export const MAX_SHARED_PHOTOS = 10;
 // Notes and exact coordinates are left out on purpose: they are private, and a
 // shared message cannot be taken back.
 export function buildShareText(trip, stops) {
-  const { distanceKm } = getTripStats(trip, stops);
+  const distanceKm = getDistanceKm(stops);
   const dates = formatDateRange(trip.startDate, trip.endDate);
 
   const lines = [trip.name, [trip.destination, dates].filter(Boolean).join(' · ')];
@@ -25,10 +25,10 @@ export function buildShareText(trip, stops) {
   return lines.join('\n');
 }
 
-// The cover and the photos of the places as named files. The database stores plain
-// Blobs, but the share menu needs File objects with a name.
+// The cover and the photos of the places as named files. Photos are plain Blobs,
+// but the share menu needs File objects with a name.
 export function buildShareFiles(trip, stops) {
-  return [trip.coverPhoto, ...stops.map((stop) => stop.photo)]
+  return [trip.coverPhoto, ...stops.flatMap((stop) => stop.photos.map((photo) => photo.blob))]
     .filter(Boolean)
     .slice(0, MAX_SHARED_PHOTOS)
     .map((blob, index) => new File([blob], `inkpath-${index + 1}.jpg`, { type: 'image/jpeg' }));

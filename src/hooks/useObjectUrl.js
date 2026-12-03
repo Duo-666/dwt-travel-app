@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-// Custom hook: turns a photo stored in IndexedDB (a Blob) into a URL that an
+// Custom hook: turns a photo (a Blob) into a URL that an
 // <img> can show, e.g. "blob:http://localhost:5173/1f3c...".
 //
 // URL.createObjectURL keeps the image in memory until URL.revokeObjectURL is
