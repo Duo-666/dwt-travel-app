@@ -10,11 +10,12 @@ const FIELD_ORDER = ['name', 'destination', 'startDate', 'endDate', 'description
 
 // The journey form, used for both "new" and "edit".
 //   initialValues - the journey being edited (or nothing for a new one)
+//   stops         - the places already in the journey (its dates must include them)
 //   onSubmit      - async function that saves the values; the page decides
 //                   whether that means addTrip or updateTrip
 //   submitLabel   - text of the save button
 // All form behaviour (state, validation, saving) comes from the useForm hook.
-function TripForm({ initialValues, onSubmit, onCancel, submitLabel = 'Save journey' }) {
+function TripForm({ initialValues, stops = [], onSubmit, onCancel, submitLabel = 'Save journey' }) {
   // True while a photo is being resized; Save is disabled until it is ready
   const [photoBusy, setPhotoBusy] = useState(false);
   const { values, setValue, errorFor, inputProps, handleSubmit, saving, saveError, formRef } = useForm({
@@ -26,7 +27,8 @@ function TripForm({ initialValues, onSubmit, onCancel, submitLabel = 'Save journ
       description: initialValues?.description ?? '',
       coverPhoto: initialValues?.coverPhoto ?? null, // a Blob or null
     },
-    validate: validateTrip,
+    // validateTrip also needs the places, so wrap it in a function of the values only
+    validate: (v) => validateTrip(v, stops),
     onSubmit,
     fieldOrder: FIELD_ORDER,
     idPrefix: 'trip',

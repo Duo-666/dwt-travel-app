@@ -150,6 +150,10 @@ img { max-width: 100%; display: block; }
   margin-bottom: 1.25rem;
 }
 
+.confirm-dialog__body .confirm-dialog__error {
+  color: var(--seal-dark);
+}
+
 .confirm-dialog__actions {
   display: flex;
   justify-content: flex-end;

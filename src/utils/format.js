@@ -44,12 +44,20 @@ export function formatShortDate(value) {
 }
 
 // Which day of the journey a date falls on: start date -> 1, the next day -> 2 ...
+// Returns null for a date before the journey, so "Day -3" is never shown.
 export function dayOfTrip(tripStart, date) {
   const from = parseDate(tripStart);
   const to = parseDate(date);
   if (!from || !to) return null;
   // Math.round absorbs the extra/missing hour on daylight-saving days
-  return Math.round((to - from) / 86400000) + 1;
+  const day = Math.round((to - from) / 86400000) + 1;
+  return day >= 1 ? day : null;
+}
+
+// '2026-10-13' -> 'Day 2 · 13 Oct', or only '13 Oct' if the date is before the journey
+export function formatTripDay(tripStart, date) {
+  const day = dayOfTrip(tripStart, date);
+  return day === null ? formatShortDate(date) : `Day ${day} · ${formatShortDate(date)}`;
 }
 
 // Today's date as 'YYYY-MM-DD' in the user's time zone (used as a form default)

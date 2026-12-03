@@ -1,6 +1,8 @@
-// Validation rules for the journey form.
-// These are plain functions with no React inside, so the same rules could be
-// reused anywhere (e.g. when importing a backup) and are easy to test.
+import { formatDate } from './format.js';
+
+// Validation rules for the journey and place forms.
+// These are plain functions with no React inside, so the same rules are also
+// used when importing a backup, and they are easy to test.
 
 export const STOP_LIMITS = {
   title: 80,
@@ -62,7 +64,8 @@ export const TRIP_LIMITS = {
 
 // Checks the form values and returns an object of error messages,
 // e.g. { name: 'Give your journey a name.' }. An empty object means "valid".
-export function validateTrip(values) {
+// `stops` are the places already saved in this journey: its dates must still include them.
+export function validateTrip(values, stops = []) {
   const errors = {};
   const name = values.name.trim();
   const destination = values.destination.trim();
@@ -86,6 +89,19 @@ export function validateTrip(values) {
   // Dates are 'YYYY-MM-DD' strings, so comparing them as text compares them in time order
   if (values.endDate && values.startDate && values.endDate < values.startDate) {
     errors.endDate = 'The end date cannot be before the start date.';
+  }
+
+  // Only compare with the places when the dates themselves are fine
+  if (!errors.startDate && !errors.endDate) {
+    const lastDay = values.endDate || values.startDate; // no end date means a one-day journey
+    const tooEarly = stops.find((stop) => stop.date < values.startDate);
+    const tooLate = stops.find((stop) => stop.date > lastDay);
+    if (tooEarly) {
+      errors.startDate = `“${tooEarly.title}” is on ${formatDate(tooEarly.date)}, before this date. Start earlier, or change that place first.`;
+    }
+    if (tooLate) {
+      errors.endDate = `“${tooLate.title}” is on ${formatDate(tooLate.date)}, after the journey ends. End later, or change that place first.`;
+    }
   }
 
   if (values.description.length > TRIP_LIMITS.description) {

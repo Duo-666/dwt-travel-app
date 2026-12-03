@@ -15,8 +15,16 @@ function RouteMap({ trip, stops }) {
 
   return (
     <>
-      {/* scrollWheelZoom is off so the page can be scrolled past the map */}
-      <MapContainer className="route-map" center={points[0]} zoom={13} scrollWheelZoom={false}>
+      {/* scrollWheelZoom is off so the page can be scrolled past the map.
+          zoomAnimation is off because Leaflet does not cancel a running zoom animation when
+          the map is removed, which caused an error when leaving the page at that moment. */}
+      <MapContainer
+        className="route-map"
+        center={points[0]}
+        zoom={13}
+        scrollWheelZoom={false}
+        zoomAnimation={false}
+      >
         <TileLayer
           className="route-map__tiles"
           url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"

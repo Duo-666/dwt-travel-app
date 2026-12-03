@@ -6,6 +6,7 @@ import InkLoader from '../components/InkLoader.jsx';
 import useDocumentTitle from '../hooks/useDocumentTitle.js';
 import useGoBack from '../hooks/useGoBack.js';
 import { useTrip } from '../hooks/useTrips.js';
+import { useStops } from '../hooks/useStops.js';
 import { addTrip, updateTrip } from '../db/trips.js';
 
 // One page for both creating and editing a journey:
@@ -39,11 +40,13 @@ function NewTrip() {
 
 function EditTrip({ tripId }) {
   const { trip, isLoading, notFound } = useTrip(tripId);
+  // The form checks that the new dates still include every saved place
+  const { stops, isLoading: stopsLoading } = useStops(tripId);
   // After saving (or cancelling) return to the journey we came from
   const goBack = useGoBack(`/trips/${tripId}`);
   useDocumentTitle('Edit journey');
 
-  if (isLoading) return <InkLoader />;
+  if (isLoading || stopsLoading) return <InkLoader />;
   if (notFound) return <NotFoundState />;
 
   async function handleUpdate(values) {
@@ -58,6 +61,7 @@ function EditTrip({ tripId }) {
       <TripForm
         key={trip.id}
         initialValues={trip}
+        stops={stops}
         onSubmit={handleUpdate}
         onCancel={goBack}
         submitLabel="Save changes"

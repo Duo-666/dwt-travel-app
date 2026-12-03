@@ -1,4 +1,4 @@
-import { dayOfTrip, formatDateRange } from './format.js';
+import { formatDateRange, formatTripDay } from './format.js';
 import { formatKm } from './geo.js';
 import { getTripStats } from './stats.js';
 
@@ -17,7 +17,7 @@ export function buildShareText(trip, stops) {
   const lines = [trip.name, [trip.destination, dates].filter(Boolean).join(' · ')];
   if (trip.description) lines.push('', trip.description);
   if (stops.length > 0) {
-    lines.push('', ...stops.map((stop) => `Day ${dayOfTrip(trip.startDate, stop.date)}: ${stop.title}`));
+    lines.push('', ...stops.map((stop) => `${formatTripDay(trip.startDate, stop.date)}: ${stop.title}`));
   }
   if (distanceKm !== null) lines.push('', `Distance: ${formatKm(distanceKm)} in a straight line`);
   lines.push('', 'Recorded with Inkpath');

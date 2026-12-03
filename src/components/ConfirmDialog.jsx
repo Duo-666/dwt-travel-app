@@ -5,6 +5,7 @@ import { useEffect, useRef } from 'react';
 // the dialog, and the Escape key to close it, all accessible to screen readers.
 //   open      - whether the dialog is shown (controlled by the parent's state)
 //   busy      - true while the action is running (buttons are disabled)
+//   error     - message to show when the action failed; the dialog stays open to try again
 //   onConfirm - runs when the user presses the confirm button
 //   onCancel  - runs when the user cancels, presses Escape or taps outside
 function ConfirmDialog({
@@ -14,6 +15,7 @@ function ConfirmDialog({
   confirmLabel = 'Confirm',
   cancelLabel = 'Cancel',
   busy = false,
+  error = '',
   onConfirm,
   onCancel,
 }) {
@@ -49,6 +51,11 @@ function ConfirmDialog({
       <div className="confirm-dialog__body">
         <h2 id="confirm-dialog-title">{title}</h2>
         <p id="confirm-dialog-message">{message}</p>
+        {error && (
+          <p className="confirm-dialog__error" role="alert">
+            {error}
+          </p>
+        )}
         <div className="confirm-dialog__actions">
           {/* autoFocus puts focus on the safe choice, so pressing Enter does not delete */}
           <button type="button" className="btn btn--ghost" onClick={onCancel} disabled={busy} autoFocus>

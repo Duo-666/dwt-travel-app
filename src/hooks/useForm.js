@@ -25,7 +25,7 @@ function useForm({ initialValues, validate, onSubmit, fieldOrder, idPrefix }) {
   const errors = validate(values);
   const errorFor = (field) => (touched[field] || submitted ? errors[field] : undefined);
 
-  // Change one field from code (used later for GPS coordinates and photos)
+  // Change one field from code (used for GPS coordinates and photos)
   function setValue(field, value) {
     setValues((prev) => ({ ...prev, [field]: value }));
   }

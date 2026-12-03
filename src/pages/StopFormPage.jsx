@@ -48,6 +48,7 @@ function EditStop({ trip, stopId }) {
   const goBack = useGoBack(`/trips/${trip.id}`);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
   useDocumentTitle('Edit place');
 
   if (isLoading) return <InkLoader />;
@@ -72,13 +73,20 @@ function EditStop({ trip, stopId }) {
 
   async function handleDelete() {
     setDeleting(true);
+    setDeleteError('');
     try {
       await deleteStop(stop.id);
       goBack();
     } catch {
+      // Nothing was deleted: say so and keep the dialog open to try again
       setDeleting(false);
-      setConfirmOpen(false);
+      setDeleteError('The place could not be deleted. Nothing was changed. Try again.');
     }
+  }
+
+  function closeDialog() {
+    setConfirmOpen(false);
+    setDeleteError('');
   }
 
   return (
@@ -115,8 +123,9 @@ function EditStop({ trip, stopId }) {
         message={`“${stop.title}” and its photo will be removed from this journey. This cannot be undone.`}
         confirmLabel="Delete place"
         busy={deleting}
+        error={deleteError}
         onConfirm={handleDelete}
-        onCancel={() => setConfirmOpen(false)}
+        onCancel={closeDialog}
       />
     </>
   );

@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import Icon from './Icon.jsx';
 import useObjectUrl from '../hooks/useObjectUrl.js';
-import { dayOfTrip, formatShortDate } from '../utils/format.js';
+import { formatTripDay } from '../utils/format.js';
 
 // The places of a journey shown as a vertical timeline, like ink dots
 // along a brush stroke. Places are already sorted by date (see listStops).
@@ -14,9 +14,7 @@ function StopList({ trip, stops }) {
         return (
           <li key={stop.id} className="timeline__item">
             {isNewDay && (
-              <p className="timeline__day">
-                Day {dayOfTrip(trip.startDate, stop.date)} · {formatShortDate(stop.date)}
-              </p>
+              <p className="timeline__day">{formatTripDay(trip.startDate, stop.date)}</p>
             )}
             <StopItem trip={trip} stop={stop} />
           </li>

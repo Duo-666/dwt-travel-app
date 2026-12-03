@@ -31,6 +31,7 @@ function TripDetailPage() {
   const { stops } = useStops(tripId);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
   useDocumentTitle(trip?.name ?? 'Journey');
 
   if (isLoading) return <InkLoader />;
@@ -44,16 +45,22 @@ function TripDetailPage() {
 
   async function handleDelete() {
     setDeleting(true);
+    setDeleteError('');
     try {
       await deleteTrip(trip.id);
       // replace: the deleted journey's page is removed from history,
       // so Back cannot lead to a page that no longer exists
       navigate('/', { replace: true });
     } catch {
-      // Nothing was deleted (the transaction rolled back): close the dialog and stay
+      // Nothing was deleted (the transaction rolled back): say so and keep the dialog open to try again
       setDeleting(false);
-      setConfirmOpen(false);
+      setDeleteError('The journey could not be deleted. Nothing was changed. Try again.');
     }
+  }
+
+  function closeDialog() {
+    setConfirmOpen(false);
+    setDeleteError('');
   }
 
   return (
@@ -147,8 +154,9 @@ function TripDetailPage() {
         message={`“${trip.name}” and its ${placesText} will be removed from this device. This cannot be undone.`}
         confirmLabel="Delete journey"
         busy={deleting}
+        error={deleteError}
         onConfirm={handleDelete}
-        onCancel={() => setConfirmOpen(false)}
+        onCancel={closeDialog}
       />
     </>
   );

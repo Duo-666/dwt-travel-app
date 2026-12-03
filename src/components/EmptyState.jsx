@@ -1,6 +1,6 @@
 // Friendly message shown when a list has nothing in it yet.
 // Every part is optional and passed in by the parent page, so the same component
-// can be reused for "no journeys" now and "no places" later:
+// is reused for "no journeys", "no places" and "no search results":
 //   art    - an illustration shown on top
 //   quote  - a short line of poetry above the title
 //   action - usually a button or link
